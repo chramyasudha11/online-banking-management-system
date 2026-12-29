@@ -1,0 +1,37 @@
+import os
+
+from flask import Flask, jsonify, render_template
+
+
+def create_app(test_config=None):
+    app = Flask(__name__, instance_relative_config=True)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "local-development-key-change-before-deployment"),
+        DATABASE=os.environ.get("DATABASE_PATH", os.path.join(app.instance_path, "banking.sqlite3")),
+    )
+
+    if test_config:
+        app.config.update(test_config)
+
+    os.makedirs(app.instance_path, exist_ok=True)
+
+    @app.get("/")
+    def home():
+        return render_template("home.html")
+
+    @app.get("/health")
+    def health():
+        return jsonify({"status": "ok", "service": "online-banking-management-system"})
+
+    return app
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    app.run(
+        host="127.0.0.1",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=os.environ.get("FLASK_DEBUG") == "1",
+    )
