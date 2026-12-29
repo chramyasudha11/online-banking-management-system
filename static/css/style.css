@@ -67,3 +67,9 @@ footer { padding: 24px; text-align: center; color: #8791a2; font-size: .8rem; }
 .account-card h2 { color: #173b73; font-size: 2rem; }
 .account-status { color: #24845c; font-size: .82rem; font-weight: 700; }
 @media (max-width: 600px) { .main-nav { gap: 10px; } .page-content { padding: 32px 18px; } .form-panel { padding: 24px; } }
+
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e8edf4; border-radius: 12px; }
+.transaction-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: .86rem; }
+.transaction-table th, .transaction-table td { padding: 14px 16px; border-bottom: 1px solid #edf0f5; text-align: left; }
+.transaction-table th { color: #52627b; background: #f8faff; }
+.transaction-table td { color: #354660; }
