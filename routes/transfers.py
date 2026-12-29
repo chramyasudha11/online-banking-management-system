@@ -32,6 +32,10 @@ def transfer():
         elif not source_id or not target_number:
             flash('Choose a source account and enter the destination account number.', 'error')
         else:
+            daily_total = db.execute("SELECT COALESCE(SUM(t.amount_paise), 0) AS total FROM transactions t JOIN accounts a ON a.id = t.account_id WHERE a.customer_id = ? AND t.transaction_type = 'transfer_out' AND date(t.created_at) = date('now')", (customer_id,)).fetchone()['total']
+            if daily_total + amount > 10000000:
+                flash('The daily demo transfer limit of ₹1,00,000 has been reached.', 'error')
+                return render_template('transfer.html', accounts=accounts, beneficiaries=beneficiaries)
             db.execute('BEGIN IMMEDIATE')
             source = db.execute('SELECT id, balance_paise FROM accounts WHERE id = ? AND customer_id = ? AND status = ?', (source_id, customer_id, 'active')).fetchone()
             target = db.execute('SELECT id, customer_id, balance_paise FROM accounts WHERE account_number = ? AND status = ?', (target_number, 'active')).fetchone()
