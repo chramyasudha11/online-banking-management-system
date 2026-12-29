@@ -51,6 +51,18 @@ def create_app(test_config=None):
     app.register_blueprint(support_bp)
     app.register_blueprint(notifications_bp)
 
+    def request_is_sensitive(response):
+        return response.mimetype == 'text/html' and response.headers.get('Set-Cookie') is not None
+
+    @app.after_request
+    def add_security_headers(response):
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('X-Frame-Options', 'DENY')
+        response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+        response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+        response.headers.setdefault('Cache-Control', 'no-store' if request_is_sensitive(response) else 'no-cache')
+        return response
+
     @app.cli.command('create-admin')
     def create_admin():
         email = click.prompt('Admin email').strip().lower()
