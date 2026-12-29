@@ -1,6 +1,7 @@
+import secrets
 import csv
 import io
-from flask import Blueprint, abort, render_template, session, Response
+from flask import Blueprint, abort, render_template, session, Response, flash, redirect, request, url_for
 from database.db import get_db
 from routes.customer import login_required
 
@@ -41,3 +42,17 @@ def download_account_statement(account_id):
             description = "'" + description
         writer.writerow([row['created_at'], account['account_number'], row['transaction_type'], description, f"{row['amount_paise'] / 100:.2f}", f"{row['balance_after_paise'] / 100:.2f}", row['reference']])
     return Response(output.getvalue(), mimetype='text/csv', headers={'Content-Disposition': f'attachment; filename=account-{account_id}-statement.csv'})
+
+@accounts_bp.post('/accounts/create')
+@login_required
+def create_account():
+    account_type = request.form.get('account_type', 'savings')
+    if account_type not in ('savings', 'current'):
+        flash('Choose a valid account type.', 'error')
+        return redirect(url_for('customer.dashboard'))
+    db = get_db()
+    account_number = '91' + secrets.token_hex(5).upper()
+    db.execute('INSERT INTO accounts (customer_id, account_number, account_type) VALUES (?, ?, ?)', (session['customer_id'], account_number, account_type))
+    db.commit()
+    flash(f'Your new {account_type} demo account is ready.', 'success')
+    return redirect(url_for('customer.dashboard'))
