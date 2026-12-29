@@ -9,6 +9,7 @@ from routes.transactions import transactions_bp
 from routes.transfers import transfer_bp
 from routes.history import history_bp
 from routes.beneficiaries import beneficiaries_bp
+from routes.loans import loans_bp
 
 
 def create_app(test_config=None):
@@ -29,6 +30,7 @@ def create_app(test_config=None):
     app.register_blueprint(transfer_bp)
     app.register_blueprint(history_bp)
     app.register_blueprint(beneficiaries_bp)
+    app.register_blueprint(loans_bp)
 
     @app.get("/")
     def home():
