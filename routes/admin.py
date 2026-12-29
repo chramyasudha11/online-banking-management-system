@@ -93,3 +93,25 @@ def transaction_monitor():
         'JOIN customers c ON c.id = a.customer_id' + where + ' ORDER BY t.id DESC LIMIT 200', values
     ).fetchall()
     return render_template('admin/transactions.html', transactions=rows, transaction_type=transaction_type, search=search)
+
+@admin_bp.get('/support')
+@admin_required
+def support_inbox():
+    tickets = get_db().execute('SELECT t.id, t.subject, t.message, t.status, t.admin_response, t.created_at, c.full_name, c.email FROM support_tickets t JOIN customers c ON c.id = t.customer_id ORDER BY CASE t.status WHEN \'open\' THEN 0 WHEN \'in_progress\' THEN 1 ELSE 2 END, t.id DESC').fetchall()
+    return render_template('admin/support.html', tickets=tickets)
+
+@admin_bp.post('/support/<int:ticket_id>/update')
+@admin_required
+def update_support_ticket(ticket_id):
+    status = request.form.get('status', '')
+    response = request.form.get('admin_response', '').strip()
+    if status not in ('open', 'in_progress', 'resolved') or len(response) > 2000:
+        flash('Choose a valid status and keep the response under 2,000 characters.', 'error')
+    else:
+        cursor = get_db().execute('UPDATE support_tickets SET status = ?, admin_response = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', (status, response or None, ticket_id))
+        get_db().commit()
+        if cursor.rowcount:
+            flash('Support request updated.', 'success')
+        else:
+            flash('Support request not found.', 'error')
+    return redirect(url_for('admin.support_inbox'))
