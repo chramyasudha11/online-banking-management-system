@@ -6,6 +6,7 @@
   <h1>Transfer between demo accounts</h1>
   <p class='muted'>Transfers are simulated inside this learning application. No real money moves.</p>
   <form method='post'>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>From account<select name='source_account' required>
       {% for account in accounts %}<option value='{{ account.id }}'>{{ account.account_number }} · ₹{{ '%.2f'|format(account.balance_paise / 100) }}</option>{% endfor %}
     </select></label>

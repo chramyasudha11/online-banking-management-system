@@ -3,8 +3,10 @@
 {% block content %}
 <section class='dashboard-heading'><p class='eyebrow'>SAVED RECIPIENTS</p><h1>Beneficiaries</h1><p class='intro'>Save demo account recipients for convenient transfers.</p></section>
 <section class='form-panel beneficiary-form'><form method='post'>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <label>Recipient name<input name='display_name' minlength='2' maxlength='80' required></label>
 <label>Recipient account number<input name='account_number' maxlength='32' required></label>
 <button class='button button-primary' type='submit'>Add beneficiary</button></form></section>
-<section class='beneficiary-list'>{% for item in beneficiaries %}<article class='account-card'><h3>{{ item['display_name'] }}</h3><p class='muted'>{{ item['account_number'] }}</p><form method='post' action='{{ url_for('beneficiaries.delete_beneficiary', beneficiary_id=item['id']) }}'><button class='button button-secondary' type='submit'>Remove</button></form></article>{% else %}<p>No beneficiaries saved yet.</p>{% endfor %}</section>
+<section class='beneficiary-list'>{% for item in beneficiaries %}<article class='account-card'><h3>{{ item['display_name'] }}</h3><p class='muted'>{{ item['account_number'] }}</p><form method='post' action='{{ url_for('beneficiaries.delete_beneficiary', beneficiary_id=item['id']) }}'>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class='button button-secondary' type='submit'>Remove</button></form></article>{% else %}<p>No beneficiaries saved yet.</p>{% endfor %}</section>
 {% endblock %}

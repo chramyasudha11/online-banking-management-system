@@ -5,6 +5,7 @@
   <p class="eyebrow">WELCOME BACK</p>
   <h1>Sign in to banking</h1>
   <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Email address<input type="email" name="email" autocomplete="email" required></label>
     <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
     <button class="button button-primary" type="submit">Sign in</button>
