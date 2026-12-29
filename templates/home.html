@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online Banking | Welcome</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Northstar Bank</a>
+    <span class="secure-label">Secure digital banking demo</span>
+  </header>
+  <main class="hero">
+    <section class="hero-copy">
+      <p class="eyebrow">BANKING MADE SIMPLE</p>
+      <h1>Your money.<br>More in control.</h1>
+      <p class="intro">View accounts, review transactions and manage everyday banking from one clear dashboard.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#features">Explore features</a>
+        <a class="button button-secondary" href="/health">System status</a>
+      </div>
+    </section>
+    <aside class="account-preview" aria-label="Sample account preview">
+      <div class="preview-top"><span>ACCOUNT OVERVIEW</span><span class="status-dot">● Demo</span></div>
+      <p class="muted">Available balance</p>
+      <p class="balance">₹ 48,250.00</p>
+      <div class="preview-divider"></div>
+      <div class="preview-row"><span>Account type</span><strong>Savings</strong></div>
+      <div class="preview-row"><span>Account number</span><strong>•••• 2048</strong></div>
+      <p class="disclaimer">Illustrative sample data — no real bank account is connected.</p>
+    </aside>
+  </main>
+  <section class="features" id="features">
+    <p class="eyebrow">BUILT FOR EVERYDAY TASKS</p>
+    <h2>Banking tools in one place</h2>
+    <div class="feature-grid">
+      <article><span class="feature-number">01</span><h3>Account overview</h3><p>See account details and balances at a glance.</p></article>
+      <article><span class="feature-number">02</span><h3>Money movement</h3><p>Use safe simulated deposits, withdrawals and transfers.</p></article>
+      <article><span class="feature-number">03</span><h3>Transaction history</h3><p>Review activity with clear transaction records.</p></article>
+    </div>
+  </section>
+  <footer>Northstar Bank demo · Built for learning purposes</footer>
+</body>
+</html>
