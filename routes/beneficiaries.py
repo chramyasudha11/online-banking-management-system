@@ -13,11 +13,13 @@ def manage_beneficiaries():
     if request.method == 'POST':
         name = request.form.get('display_name', '').strip()
         account_number = request.form.get('account_number', '').strip().upper()
-        target = db.execute('SELECT id FROM accounts WHERE account_number = ? AND status = ?', (account_number, 'active')).fetchone()
+        target = db.execute('SELECT id, customer_id FROM accounts WHERE account_number = ? AND status = ?', (account_number, 'active')).fetchone()
         if len(name) < 2 or not account_number:
             flash('Enter a name and a valid account number.', 'error')
         elif target is None:
             flash('No active demo account was found with that number.', 'error')
+        elif target['customer_id'] == customer_id:
+            flash('You cannot add your own account as a beneficiary.', 'error')
         else:
             try:
                 db.execute('INSERT INTO beneficiaries (customer_id, display_name, account_number) VALUES (?, ?, ?)', (customer_id, name, account_number))
