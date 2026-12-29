@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}My profile | Northstar Bank{% endblock %}
+{% block content %}
+<section class='form-panel'><p class='eyebrow'>PERSONAL DETAILS</p><h1>My profile</h1>
+<form method='post'><label>Full name<input name='full_name' value='{{ customer["full_name"] }}' minlength='2' maxlength='100' required></label>
+<label>Email address<input type='email' value='{{ customer["email"] }}' disabled></label>
+<label>Phone number<input name='phone' value='{{ customer["phone"] or "" }}' maxlength='20'></label>
+<button class='button button-primary' type='submit'>Save changes</button></form>
+<p class='form-note'>Customer since {{ customer['created_at'] }}</p></section>
+{% endblock %}
