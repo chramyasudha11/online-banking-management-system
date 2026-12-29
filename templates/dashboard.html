@@ -6,6 +6,7 @@
   <h1>Hello, {{ session.get('customer_name', 'Customer') }}</h1>
   <p class="intro">Here is the current overview of your demo banking accounts.</p>
 </section>
+<section class="account-summary"><article class="account-card"><p class="eyebrow">ACTIVE ACCOUNTS</p><h2>{{ summary['account_count'] }}</h2></article><article class="account-card"><p class="eyebrow">TOTAL ACTIVE BALANCE</p><h2>₹ {{ '%.2f'|format(summary['total_balance_paise'] / 100) }}</h2></article></section>
 <section class="form-panel open-account-panel">
   <h2>Open another account</h2>
   <form method="post" action="{{ url_for('accounts.create_account') }}">
