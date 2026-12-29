@@ -73,3 +73,9 @@ footer { padding: 24px; text-align: center; color: #8791a2; font-size: .8rem; }
 .transaction-table th, .transaction-table td { padding: 14px 16px; border-bottom: 1px solid #edf0f5; text-align: left; }
 .transaction-table th { color: #52627b; background: #f8faff; }
 .transaction-table td { color: #354660; }
+
+.money-actions { display: grid; gap: 14px; margin-top: 20px; }
+.money-actions form { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+.money-actions label { display: grid; gap: 6px; color: #65738a; font-size: .8rem; }
+.money-actions input { min-width: 0; padding: 10px; border: 1px solid #d8e0eb; border-radius: 7px; }
+.money-actions button { border: 0; cursor: pointer; }
