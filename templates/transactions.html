@@ -1,12 +1,41 @@
 {% extends 'base.html' %}
 {% block title %}Transaction history | Northstar Bank{% endblock %}
 {% block content %}
-<section class='dashboard-heading'><p class='eyebrow'>ACCOUNT ACTIVITY</p><h1>Transaction history</h1><p class='intro'>Your latest 100 demo account transactions.</p><a class='button button-primary' href='{{ url_for('history.download_statement') }}'>Download CSV statement</a>
+<section class='dashboard-heading'>
+  <p class='eyebrow'>ACCOUNT ACTIVITY</p><h1>Transaction history</h1>
+  <p class='intro'>Showing {{ total }} matching transactions.</p>
+  <a class='button button-primary' href='{{ url_for('history.download_statement') }}'>Download CSV statement</a>
+</section>
+<section class="form-panel statement-filters">
+  <form method="get">
+    <label>Transaction type
+      <select name="type">
+        <option value="">All types</option>
+        {% for value in ['deposit', 'withdrawal', 'transfer_in', 'transfer_out'] %}
+        <option value="{{ value }}" {% if filters.type == value %}selected{% endif %}>{{ value|replace('_', ' ')|title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Account
+      <select name="account"><option value="">All accounts</option>
+        {% for account in accounts %}<option value="{{ account.id }}" {% if filters.account == account.id|string %}selected{% endif %}>{{ account.account_number }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>From date<input type="date" name="from" value="{{ filters.from }}"></label>
+    <label>To date<input type="date" name="to" value="{{ filters.to }}"></label>
+    <button class="button button-primary" type="submit">Apply filters</button>
+    <a class="button button-secondary" href="{{ url_for('history.transaction_history') }}">Clear filters</a>
+  </form>
 </section>
 <div class='table-wrap'><table class='transaction-table'>
 <thead><tr><th>Date</th><th>Account</th><th>Type</th><th>Description</th><th>Amount</th><th>Balance after</th></tr></thead>
 <tbody>{% for item in transactions %}<tr>
 <td>{{ item['created_at'] }}</td><td>{{ item['account_number'] }}</td><td>{{ item['transaction_type']|replace('_', ' ')|title }}</td>
 <td>{{ item['description'] or '—' }}</td><td>₹{{ '%.2f'|format(item['amount_paise'] / 100) }}</td><td>₹{{ '%.2f'|format(item['balance_after_paise'] / 100) }}</td>
-</tr>{% else %}<tr><td colspan='6'>No transactions recorded yet.</td></tr>{% endfor %}</tbody></table></div>
+</tr>{% else %}<tr><td colspan='6'>No transactions match these filters.</td></tr>{% endfor %}</tbody></table></div>
+<nav class="pagination" aria-label="Transaction pages">
+  {% if page > 1 %}<a href="{{ url_for('history.transaction_history', page=page-1, **filters) }}">Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('history.transaction_history', page=page+1, **filters) }}">Next</a>{% endif %}
+</nav>
 {% endblock %}
