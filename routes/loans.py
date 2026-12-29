@@ -27,8 +27,13 @@ def loan_applications():
             db.commit()
             flash('Your loan application has been submitted for review.', 'success')
             return redirect(url_for('loans.loan_applications'))
-    applications = db.execute('SELECT id, loan_type, amount_paise, purpose, status, created_at FROM loan_applications WHERE customer_id = ? ORDER BY id DESC', (session['customer_id'],)).fetchall()
-    return render_template('loans.html', applications=applications)
+    status_filter = request.args.get('status', '').strip()
+    if status_filter in ('pending', 'approved', 'rejected'):
+        applications = db.execute('SELECT id, loan_type, amount_paise, purpose, status, created_at FROM loan_applications WHERE customer_id = ? AND status = ? ORDER BY id DESC', (session['customer_id'], status_filter)).fetchall()
+    else:
+        status_filter = ''
+        applications = db.execute('SELECT id, loan_type, amount_paise, purpose, status, created_at FROM loan_applications WHERE customer_id = ? ORDER BY id DESC', (session['customer_id'],)).fetchall()
+    return render_template('loans.html', applications=applications, status_filter=status_filter)
 
 @loans_bp.get('/loans/<int:loan_id>')
 @login_required
