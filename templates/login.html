@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign in | Northstar Bank{% endblock %}
+{% block content %}
+<section class="form-panel">
+  <p class="eyebrow">WELCOME BACK</p>
+  <h1>Sign in to banking</h1>
+  <form method="post">
+    <label>Email address<input type="email" name="email" autocomplete="email" required></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="button button-primary" type="submit">Sign in</button>
+  </form>
+  <p class="form-note">New to Northstar? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</section>
+{% endblock %}

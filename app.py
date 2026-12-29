@@ -3,6 +3,8 @@ import os
 from flask import Flask, jsonify, render_template
 
 from database.db import init_app as init_database
+from routes.auth import auth_bp
+from routes.customer import customer_bp
 
 
 def create_app(test_config=None):
@@ -17,6 +19,8 @@ def create_app(test_config=None):
 
     os.makedirs(app.instance_path, exist_ok=True)
     init_database(app)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(customer_bp)
 
     @app.get("/")
     def home():
