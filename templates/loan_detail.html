@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Loan application details | Northstar Bank{% endblock %}
+{% block content %}
+<section class='form-panel'><p class='eyebrow'>APPLICATION #{{ application['id'] }}</p><h1>{{ application['loan_type']|title }} loan</h1><h2>₹{{ '%.2f'|format(application['amount_paise'] / 100) }}</h2><p><strong>Status:</strong> {{ application['status']|title }}</p><p><strong>Submitted:</strong> {{ application['created_at'] }}</p><h3>Purpose</h3><p>{{ application['purpose'] }}</p><a class='button button-secondary' href='{{ url_for("loans.loan_applications") }}'>Back to applications</a></section>
+{% endblock %}
