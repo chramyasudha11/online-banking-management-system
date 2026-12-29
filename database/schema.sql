@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     amount_paise INTEGER NOT NULL CHECK (amount_paise > 0),
     balance_after_paise INTEGER NOT NULL CHECK (balance_after_paise >= 0),
     reference TEXT NOT NULL UNIQUE,
+    transfer_reference TEXT,
     description TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

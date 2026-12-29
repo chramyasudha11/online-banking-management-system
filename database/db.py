@@ -25,6 +25,9 @@ def init_db():
     schema_path = os.path.join(os.path.dirname(__file__), "schema.sql")
     with open(schema_path, "r", encoding="utf-8") as schema_file:
         db.executescript(schema_file.read())
+    columns = {row['name'] for row in db.execute('PRAGMA table_info(transactions)').fetchall()}
+    if 'transfer_reference' not in columns:
+        db.execute('ALTER TABLE transactions ADD COLUMN transfer_reference TEXT')
     db.commit()
 
 
