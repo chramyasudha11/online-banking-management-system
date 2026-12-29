@@ -2,6 +2,8 @@ import os
 
 from flask import Flask, jsonify, render_template
 
+from database.db import init_app as init_database
+
 
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -14,6 +16,7 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     os.makedirs(app.instance_path, exist_ok=True)
+    init_database(app)
 
     @app.get("/")
     def home():
