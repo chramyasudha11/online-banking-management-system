@@ -112,8 +112,15 @@ def transaction_monitor():
 @admin_bp.get('/support')
 @admin_required
 def support_inbox():
-    tickets = get_db().execute('SELECT t.id, t.subject, t.message, t.status, t.admin_response, t.created_at, c.full_name, c.email FROM support_tickets t JOIN customers c ON c.id = t.customer_id ORDER BY CASE t.status WHEN \'open\' THEN 0 WHEN \'in_progress\' THEN 1 ELSE 2 END, t.id DESC').fetchall()
-    return render_template('admin/support.html', tickets=tickets)
+    status_filter = request.args.get('status', '').strip()
+    clauses = []
+    values = []
+    if status_filter in ('open', 'in_progress', 'resolved'):
+        clauses.append('t.status = ?')
+        values.append(status_filter)
+    where = (' WHERE ' + ' AND '.join(clauses)) if clauses else ''
+    tickets = get_db().execute('SELECT t.id, t.subject, t.message, t.status, t.admin_response, t.created_at, c.full_name, c.email FROM support_tickets t JOIN customers c ON c.id = t.customer_id' + where + ' ORDER BY CASE t.status WHEN \'open\' THEN 0 WHEN \'in_progress\' THEN 1 ELSE 2 END, t.id DESC', values).fetchall()
+    return render_template('admin/support.html', tickets=tickets, status_filter=status_filter)
 
 @admin_bp.post('/support/<int:ticket_id>/update')
 @admin_required
