@@ -85,3 +85,10 @@ footer { padding: 24px; text-align: center; color: #8791a2; font-size: .8rem; }
 .statement-filters select, .statement-filters input { width: 100%; min-width: 0; padding: 10px; border: 1px solid #d8e0eb; border-radius: 8px; font: inherit; }
 .pagination { display: flex; justify-content: center; align-items: center; gap: 20px; padding: 24px; color: #65738a; }
 .pagination a { color: #245db1; font-weight: 700; text-decoration: none; }
+
+.receipt-panel { max-width: 620px; }
+.receipt-details { margin: 24px 0; }
+.receipt-details div { display: flex; justify-content: space-between; gap: 18px; padding: 13px 0; border-bottom: 1px solid #edf0f5; }
+.receipt-details dt { color: #758198; }
+.receipt-details dd { margin: 0; color: #263b5c; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
+@media print { .site-header, footer, .receipt-panel > a, .receipt-panel > button { display: none !important; } body, :root { background: #fff; } .receipt-panel { border: 0; box-shadow: none; max-width: 100%; } }
