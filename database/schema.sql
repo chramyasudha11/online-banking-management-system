@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS accounts (
     customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
     account_number TEXT NOT NULL UNIQUE,
     account_type TEXT NOT NULL DEFAULT 'savings' CHECK (account_type IN ('savings', 'current')),
+    nickname TEXT,
     balance_paise INTEGER NOT NULL DEFAULT 0 CHECK (balance_paise >= 0),
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'blocked', 'closed')),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
