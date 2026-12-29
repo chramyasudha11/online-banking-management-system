@@ -76,10 +76,20 @@ def update_customer_account_status(customer_id):
 @admin_bp.get('/transactions')
 @admin_required
 def transaction_monitor():
+    transaction_type = request.args.get('type', '').strip()
+    search = request.args.get('search', '').strip()[:80]
+    clauses = []
+    values = []
+    if transaction_type in ('deposit', 'withdrawal', 'transfer_in', 'transfer_out'):
+        clauses.append('t.transaction_type = ?')
+        values.append(transaction_type)
+    if search:
+        clauses.append('(c.full_name LIKE ? OR c.email LIKE ? OR a.account_number LIKE ? OR t.reference LIKE ?)')
+        values.extend([f'%{search}%'] * 4)
+    where = (' WHERE ' + ' AND '.join(clauses)) if clauses else ''
     rows = get_db().execute(
         'SELECT t.id, t.transaction_type, t.amount_paise, t.balance_after_paise, t.reference, t.description, t.created_at, '
-        'a.account_number, c.full_name, c.email '
-        'FROM transactions t JOIN accounts a ON a.id = t.account_id '
-        'JOIN customers c ON c.id = a.customer_id ORDER BY t.id DESC LIMIT 200'
+        'a.account_number, c.full_name, c.email FROM transactions t JOIN accounts a ON a.id = t.account_id '
+        'JOIN customers c ON c.id = a.customer_id' + where + ' ORDER BY t.id DESC LIMIT 200', values
     ).fetchall()
-    return render_template('admin/transactions.html', transactions=rows)
+    return render_template('admin/transactions.html', transactions=rows, transaction_type=transaction_type, search=search)
