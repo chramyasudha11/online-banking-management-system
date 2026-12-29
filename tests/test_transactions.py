@@ -12,7 +12,7 @@ def register(client, name, email):
 
 def account_for(app, email):
     with app.app_context():
-        return dict(get_db().execute('SELECT id, account_number, balance_paise FROM accounts JOIN customers ON customers.id = accounts.customer_id WHERE customers.email = ?', (email,)).fetchone())
+        return dict(get_db().execute('SELECT accounts.id, accounts.account_number, accounts.balance_paise FROM accounts JOIN customers ON customers.id = accounts.customer_id WHERE customers.email = ?', (email,)).fetchone())
 
 def test_deposit_and_withdrawal_update_balance_and_ledger(tmp_path):
     app = make_app(tmp_path)
