@@ -79,3 +79,9 @@ footer { padding: 24px; text-align: center; color: #8791a2; font-size: .8rem; }
 .money-actions label { display: grid; gap: 6px; color: #65738a; font-size: .8rem; }
 .money-actions input { min-width: 0; padding: 10px; border: 1px solid #d8e0eb; border-radius: 7px; }
 .money-actions button { border: 0; cursor: pointer; }
+
+.statement-filters { max-width: none; margin: 24px 0; padding: 20px; }
+.statement-filters form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; gap: 12px; margin: 0; }
+.statement-filters select, .statement-filters input { width: 100%; min-width: 0; padding: 10px; border: 1px solid #d8e0eb; border-radius: 8px; font: inherit; }
+.pagination { display: flex; justify-content: center; align-items: center; gap: 20px; padding: 24px; color: #65738a; }
+.pagination a { color: #245db1; font-weight: 700; text-decoration: none; }

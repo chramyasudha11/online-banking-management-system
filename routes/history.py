@@ -1,6 +1,6 @@
 import csv
 import io
-from flask import Blueprint, Response, render_template, session
+from flask import Blueprint, Response, render_template, request, session
 from database.db import get_db
 from routes.customer import login_required
 
@@ -9,13 +9,47 @@ history_bp = Blueprint('history', __name__)
 @history_bp.get('/transactions')
 @login_required
 def transaction_history():
-    rows = get_db().execute(
+    db = get_db()
+    customer_id = session['customer_id']
+    transaction_type = request.args.get('type', '').strip()
+    account_id = request.args.get('account', '').strip()
+    date_from = request.args.get('from', '').strip()
+    date_to = request.args.get('to', '').strip()
+    page = request.args.get('page', 1, type=int) or 1
+    page = max(page, 1)
+    allowed_types = {'deposit', 'withdrawal', 'transfer_in', 'transfer_out'}
+    clauses = ['a.customer_id = ?']
+    values = [customer_id]
+    if transaction_type in allowed_types:
+        clauses.append('t.transaction_type = ?')
+        values.append(transaction_type)
+    if account_id.isdigit():
+        clauses.append('a.id = ?')
+        values.append(int(account_id))
+    if date_from:
+        clauses.append("date(t.created_at) >= date(?)")
+        values.append(date_from)
+    if date_to:
+        clauses.append("date(t.created_at) <= date(?)")
+        values.append(date_to)
+    where_sql = ' AND '.join(clauses)
+    total = db.execute(
+        f'SELECT COUNT(*) AS total FROM transactions t JOIN accounts a ON a.id = t.account_id WHERE {where_sql}',
+        values,
+    ).fetchone()['total']
+    per_page = 20
+    pages = max((total + per_page - 1) // per_page, 1)
+    page = min(page, pages)
+    rows = db.execute(
         'SELECT t.id, t.transaction_type, t.amount_paise, t.balance_after_paise, t.reference, t.description, t.created_at, a.account_number '
-        'FROM transactions t JOIN accounts a ON a.id = t.account_id '
-        'WHERE a.customer_id = ? ORDER BY t.id DESC LIMIT 100',
-        (session['customer_id'],)
+        f'FROM transactions t JOIN accounts a ON a.id = t.account_id WHERE {where_sql} '
+        'ORDER BY t.id DESC LIMIT ? OFFSET ?',
+        [*values, per_page, (page - 1) * per_page],
     ).fetchall()
-    return render_template('transactions.html', transactions=rows)
+    accounts = db.execute('SELECT id, account_number FROM accounts WHERE customer_id = ? ORDER BY id', (customer_id,)).fetchall()
+    filters = {'type': transaction_type, 'account': account_id, 'from': date_from, 'to': date_to}
+    return render_template('transactions.html', transactions=rows, accounts=accounts, filters=filters, page=page, pages=pages, total=total)
+
 @history_bp.get('/transactions/statement.csv')
 @login_required
 def download_statement():
