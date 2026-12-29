@@ -15,6 +15,7 @@ def transaction_history():
     account_id = request.args.get('account', '').strip()
     date_from = request.args.get('from', '').strip()
     date_to = request.args.get('to', '').strip()
+    reference_search = request.args.get('reference', '').strip()[:80]
     page = request.args.get('page', 1, type=int) or 1
     page = max(page, 1)
     allowed_types = {'deposit', 'withdrawal', 'transfer_in', 'transfer_out'}
@@ -32,6 +33,9 @@ def transaction_history():
     if date_to:
         clauses.append("date(t.created_at) <= date(?)")
         values.append(date_to)
+    if reference_search:
+        clauses.append('t.reference LIKE ?')
+        values.append(f'%{reference_search}%')
     where_sql = ' AND '.join(clauses)
     total = db.execute(
         f'SELECT COUNT(*) AS total FROM transactions t JOIN accounts a ON a.id = t.account_id WHERE {where_sql}',
@@ -47,7 +51,7 @@ def transaction_history():
         [*values, per_page, (page - 1) * per_page],
     ).fetchall()
     accounts = db.execute('SELECT id, account_number FROM accounts WHERE customer_id = ? ORDER BY id', (customer_id,)).fetchall()
-    filters = {'type': transaction_type, 'account': account_id, 'from': date_from, 'to': date_to}
+    filters = {'type': transaction_type, 'account': account_id, 'from': date_from, 'to': date_to, 'reference': reference_search}
     return render_template('transactions.html', transactions=rows, accounts=accounts, filters=filters, page=page, pages=pages, total=total)
 
 @history_bp.get('/transactions/statement.csv')
