@@ -65,3 +65,17 @@ def download_statement():
     for row in rows:
         writer.writerow([row['created_at'], row['account_number'], row['transaction_type'], row['description'] or '', f"{row['amount_paise'] / 100:.2f}", f"{row['balance_after_paise'] / 100:.2f}", row['reference']])
     return Response(output.getvalue(), mimetype='text/csv', headers={'Content-Disposition': 'attachment; filename=banking-statement.csv'})
+
+@history_bp.get('/transactions/<int:transaction_id>')
+@login_required
+def transaction_receipt(transaction_id):
+    row = get_db().execute(
+        'SELECT t.id, t.transaction_type, t.amount_paise, t.balance_after_paise, t.reference, t.description, t.created_at, a.account_number '
+        'FROM transactions t JOIN accounts a ON a.id = t.account_id '
+        'WHERE t.id = ? AND a.customer_id = ?',
+        (transaction_id, session['customer_id']),
+    ).fetchone()
+    if row is None:
+        from flask import abort
+        abort(404)
+    return render_template('transaction_receipt.html', transaction=row)
