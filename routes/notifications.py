@@ -1,0 +1,21 @@
+from flask import Blueprint, redirect, session, url_for
+from database.db import get_db
+from routes.customer import login_required
+from flask import render_template
+
+notifications_bp = Blueprint('notifications', __name__)
+
+@notifications_bp.get('/notifications')
+@login_required
+def notification_center():
+    rows = get_db().execute('SELECT id, title, message, is_read, created_at FROM notifications WHERE customer_id = ? ORDER BY id DESC LIMIT 100', (session['customer_id'],)).fetchall()
+    unread = sum(1 for row in rows if not row['is_read'])
+    return render_template('notifications.html', notifications=rows, unread=unread)
+
+@notifications_bp.post('/notifications/<int:notification_id>/read')
+@login_required
+def mark_notification_read(notification_id):
+    db = get_db()
+    db.execute('UPDATE notifications SET is_read = 1 WHERE id = ? AND customer_id = ?', (notification_id, session['customer_id']))
+    db.commit()
+    return redirect(url_for('notifications.notification_center'))
