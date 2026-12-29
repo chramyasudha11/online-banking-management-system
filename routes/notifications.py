@@ -28,3 +28,12 @@ def mark_all_notifications_read():
     db.execute('UPDATE notifications SET is_read = 1 WHERE customer_id = ? AND is_read = 0', (session['customer_id'],))
     db.commit()
     return redirect(url_for('notifications.notification_center'))
+
+
+@notifications_bp.post('/notifications/<int:notification_id>/delete')
+@login_required
+def delete_read_notification(notification_id):
+    db = get_db()
+    db.execute('DELETE FROM notifications WHERE id = ? AND customer_id = ? AND is_read = 1', (notification_id, session['customer_id']))
+    db.commit()
+    return redirect(url_for('notifications.notification_center'))
