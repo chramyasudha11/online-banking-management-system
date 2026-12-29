@@ -144,5 +144,12 @@ def update_support_ticket(ticket_id):
 @admin_bp.get('/audit-log')
 @admin_required
 def audit_log():
-    rows = get_db().execute('SELECT l.id, l.action, l.entity_type, l.entity_id, l.details, l.created_at, c.full_name AS admin_name FROM admin_audit_logs l LEFT JOIN customers c ON c.id = l.admin_id ORDER BY l.id DESC LIMIT 200').fetchall()
-    return render_template('admin/audit_log.html', entries=rows)
+    action_filter = request.args.get('action', '').strip()
+    allowed = ('loan_decision', 'customer_account_status', 'support_ticket_update')
+    if action_filter not in allowed:
+        action_filter = ''
+    if action_filter:
+        rows = get_db().execute('SELECT l.id, l.action, l.entity_type, l.entity_id, l.details, l.created_at, c.full_name AS admin_name FROM admin_audit_logs l LEFT JOIN customers c ON c.id = l.admin_id WHERE l.action = ? ORDER BY l.id DESC LIMIT 200', (action_filter,)).fetchall()
+    else:
+        rows = get_db().execute('SELECT l.id, l.action, l.entity_type, l.entity_id, l.details, l.created_at, c.full_name AS admin_name FROM admin_audit_logs l LEFT JOIN customers c ON c.id = l.admin_id ORDER BY l.id DESC LIMIT 200').fetchall()
+    return render_template('admin/audit_log.html', entries=rows, action_filter=action_filter)
