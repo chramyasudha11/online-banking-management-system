@@ -18,8 +18,24 @@ def admin_required(view):
 def dashboard():
     db = get_db()
     customers = db.execute('SELECT id, full_name, email, created_at FROM customers WHERE role = ? ORDER BY id DESC', ('customer',)).fetchall()
-    loans = db.execute('SELECT l.id, l.loan_type, l.amount_paise, l.purpose, l.status, l.created_at, c.full_name, c.email FROM loan_applications l JOIN customers c ON c.id = l.customer_id ORDER BY l.id DESC').fetchall()
-    return render_template('admin/dashboard.html', customers=customers, loans=loans)
+    status_filter = request.args.get('loan_status', '').strip()
+    type_filter = request.args.get('loan_type', '').strip()
+    loan_clauses = []
+    loan_values = []
+    if status_filter in ('pending', 'approved', 'rejected'):
+        loan_clauses.append('l.status = ?')
+        loan_values.append(status_filter)
+    if type_filter in ('personal', 'education', 'home', 'vehicle'):
+        loan_clauses.append('l.loan_type = ?')
+        loan_values.append(type_filter)
+    loan_where = (' WHERE ' + ' AND '.join(loan_clauses)) if loan_clauses else ''
+    loans = db.execute(
+        'SELECT l.id, l.loan_type, l.amount_paise, l.purpose, l.status, l.created_at, c.full_name, c.email '
+        'FROM loan_applications l JOIN customers c ON c.id = l.customer_id' + loan_where + ' ORDER BY l.id DESC',
+        loan_values,
+    ).fetchall()
+    loan_counts = db.execute('SELECT status, COUNT(*) AS total FROM loan_applications GROUP BY status').fetchall()
+    return render_template('admin/dashboard.html', customers=customers, loans=loans, loan_counts=loan_counts, status_filter=status_filter, type_filter=type_filter)
 
 @admin_bp.post('/loans/<int:loan_id>/status')
 @admin_required
