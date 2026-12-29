@@ -13,6 +13,18 @@
     <p class="muted">Account number · {{ account['account_number'] }}</p>
     <h2>₹ {{ '%.2f'|format(account['balance_paise'] / 100) }}</h2>
     <span class="account-status">{{ account['status']|title }}</span>
+    {% if account['status'] == 'active' %}
+    <div class="money-actions">
+      <form method="post" action="{{ url_for('transactions.deposit', account_id=account['id']) }}">
+        <label>Deposit amount (₹)<input type="number" name="amount" min="0.01" max="1000000" step="0.01" required></label>
+        <button class="button button-primary" type="submit">Deposit</button>
+      </form>
+      <form method="post" action="{{ url_for('transactions.withdraw', account_id=account['id']) }}">
+        <label>Withdrawal amount (₹)<input type="number" name="amount" min="0.01" max="1000000" step="0.01" required></label>
+        <button class="button button-secondary" type="submit">Withdraw</button>
+      </form>
+    </div>
+    {% endif %}
   </article>
   {% else %}
   <p>No accounts are available yet.</p>
