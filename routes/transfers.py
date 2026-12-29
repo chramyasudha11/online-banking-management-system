@@ -58,7 +58,7 @@ def transfer():
                 db.execute('UPDATE accounts SET balance_paise = ? WHERE id = ?', (source_balance, source['id']))
                 db.execute('UPDATE accounts SET balance_paise = ? WHERE id = ?', (target_balance, target['id']))
                 db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, transfer_reference, description) VALUES (?, ?, ?, ?, ?, ?, ?)', (source['id'], 'transfer_out', amount, source_balance, source_reference, transfer_reference, f'Transfer to {target_number}' + (f' · {note}' if note else '')))
-                db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, transfer_reference, description) VALUES (?, ?, ?, ?, ?, ?, ?)', (target['id'], 'transfer_in', amount, target_balance, target_reference, transfer_reference, (f'Incoming demo transfer · {note}' if note else 'Incoming demo transfer'))
+                db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, transfer_reference, description) VALUES (?, ?, ?, ?, ?, ?, ?)', (target['id'], 'transfer_in', amount, target_balance, target_reference, transfer_reference, f'Incoming demo transfer · {note}' if note else 'Incoming demo transfer'))
                 create_notification(customer_id, 'Transfer sent', f'Your demo transfer of ₹{amount / 100:.2f} was sent to {target_number}.')
                 create_notification(target['customer_id'], 'Transfer received', f'You received a demo transfer of ₹{amount / 100:.2f}.')
                 db.commit()
