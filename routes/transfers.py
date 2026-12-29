@@ -21,6 +21,7 @@ def transfer():
     db = get_db()
     customer_id = session['customer_id']
     accounts = db.execute('SELECT id, account_number, balance_paise FROM accounts WHERE customer_id = ? AND status = ? ORDER BY id', (customer_id, 'active')).fetchall()
+    beneficiaries = db.execute('SELECT display_name, account_number FROM beneficiaries WHERE customer_id = ? ORDER BY display_name', (customer_id,)).fetchall()
     if request.method == 'POST':
         source_id = request.form.get('source_account', type=int)
         target_number = request.form.get('destination_account', '').strip().upper()
@@ -50,4 +51,4 @@ def transfer():
                 db.commit()
                 flash('Demo transfer completed successfully.', 'success')
                 return redirect(url_for('customer.dashboard'))
-    return render_template('transfer.html', accounts=accounts)
+    return render_template('transfer.html', accounts=accounts, beneficiaries=beneficiaries)
