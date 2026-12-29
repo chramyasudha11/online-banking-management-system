@@ -1,4 +1,6 @@
-from flask import Blueprint, abort, render_template, session
+import csv
+import io
+from flask import Blueprint, abort, render_template, session, Response
 from database.db import get_db
 from routes.customer import login_required
 
@@ -21,3 +23,21 @@ def account_detail(account_id):
         (account_id,),
     ).fetchall()
     return render_template('account_detail.html', account=account, transactions=transactions)
+
+@accounts_bp.get('/accounts/<int:account_id>/statement.csv')
+@login_required
+def download_account_statement(account_id):
+    db = get_db()
+    account = db.execute('SELECT account_number FROM accounts WHERE id = ? AND customer_id = ?', (account_id, session['customer_id'])).fetchone()
+    if account is None:
+        abort(404)
+    rows = db.execute('SELECT created_at, transaction_type, description, amount_paise, balance_after_paise, reference FROM transactions WHERE account_id = ? ORDER BY id', (account_id,)).fetchall()
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(['Date', 'Account', 'Type', 'Description', 'Amount INR', 'Balance INR', 'Reference'])
+    for row in rows:
+        description = row['description'] or ''
+        if description.startswith(('=', '+', '-', '@', '\t', '\r')):
+            description = "'" + description
+        writer.writerow([row['created_at'], account['account_number'], row['transaction_type'], description, f"{row['amount_paise'] / 100:.2f}", f"{row['balance_after_paise'] / 100:.2f}", row['reference']])
+    return Response(output.getvalue(), mimetype='text/csv', headers={'Content-Disposition': f'attachment; filename=account-{account_id}-statement.csv'})
