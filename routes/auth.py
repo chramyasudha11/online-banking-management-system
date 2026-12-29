@@ -1,6 +1,7 @@
 import re
 import secrets
 import sqlite3
+from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from routes.customer import login_required
@@ -61,18 +62,39 @@ def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        customer = get_db().execute(
+        db = get_db()
+        now = datetime.now(timezone.utc)
+        attempt = db.execute('SELECT failed_attempts, locked_until FROM login_attempts WHERE email = ?', (email,)).fetchone()
+        if attempt and attempt['locked_until']:
+            try:
+                locked_until = datetime.fromisoformat(attempt['locked_until'])
+            except ValueError:
+                locked_until = now
+            if locked_until > now:
+                flash('Too many failed attempts. Try again after the temporary lock expires.', 'error')
+                return render_template('login.html'), 429
+        customer = db.execute(
             "SELECT id, full_name, password_hash, role FROM customers WHERE email = ?",
             (email,),
         ).fetchone()
 
         if customer and check_password_hash(customer["password_hash"], password):
+            db.execute('DELETE FROM login_attempts WHERE email = ?', (email,))
+            db.commit()
             session.clear()
             session["customer_id"] = customer["id"]
             session["customer_name"] = customer["full_name"]
             session["role"] = customer["role"]
             return redirect(url_for("customer.dashboard"))
 
+        failures = (attempt['failed_attempts'] if attempt else 0) + 1
+        locked_until = (now + timedelta(minutes=15)).isoformat(timespec='seconds') if failures >= 5 else None
+        db.execute(
+            'INSERT INTO login_attempts (email, failed_attempts, locked_until, updated_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP) '
+            'ON CONFLICT(email) DO UPDATE SET failed_attempts = excluded.failed_attempts, locked_until = excluded.locked_until, updated_at = CURRENT_TIMESTAMP',
+            (email, failures, locked_until),
+        )
+        db.commit()
         flash("Email or password is incorrect.", "error")
 
     return render_template("login.html")
