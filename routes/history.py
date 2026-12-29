@@ -63,7 +63,10 @@ def download_statement():
     writer = csv.writer(output)
     writer.writerow(['Date', 'Account', 'Type', 'Description', 'Amount INR', 'Balance INR', 'Reference'])
     for row in rows:
-        writer.writerow([row['created_at'], row['account_number'], row['transaction_type'], row['description'] or '', f"{row['amount_paise'] / 100:.2f}", f"{row['balance_after_paise'] / 100:.2f}", row['reference']])
+        description = row['description'] or ''
+        if description.startswith(('=', '+', '-', '@', '\t', '\r')):
+            description = "'" + description
+        writer.writerow([row['created_at'], row['account_number'], row['transaction_type'], description, f"{row['amount_paise'] / 100:.2f}", f"{row['balance_after_paise'] / 100:.2f}", row['reference']])
     return Response(output.getvalue(), mimetype='text/csv', headers={'Content-Disposition': 'attachment; filename=banking-statement.csv'})
 
 @history_bp.get('/transactions/<int:transaction_id>')
