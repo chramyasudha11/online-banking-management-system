@@ -7,7 +7,10 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 def record_admin_action(action, entity_type, entity_id, details=''):
     from flask import session
     db = get_db()
-    db.execute('INSERT INTO admin_audit_logs (admin_id, action, entity_type, entity_id, details) VALUES (?, ?, ?, ?, ?)', (session.get('customer_id'), action, entity_type, entity_id, details[:500]))
+    admin_id = session.get('customer_id')
+    if admin_id is not None and db.execute('SELECT 1 FROM customers WHERE id = ?', (admin_id,)).fetchone() is None:
+        admin_id = None
+    db.execute('INSERT INTO admin_audit_logs (admin_id, action, entity_type, entity_id, details) VALUES (?, ?, ?, ?, ?)', (admin_id, action, entity_type, entity_id, details[:500]))
 
 
 def admin_required(view):
