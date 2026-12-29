@@ -28,7 +28,7 @@ def register():
     if request.method == "POST":
         full_name = request.form.get("full_name", "").strip()
         email = request.form.get("email", "").strip().lower()
-        phone = request.form.get("phone", "").strip()
+        phone = request.form.get("phone", "").strip() or None
         password = request.form.get("password", "")
 
         if len(full_name) < 2:
