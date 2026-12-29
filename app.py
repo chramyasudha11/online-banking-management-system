@@ -1,4 +1,6 @@
 import os
+import click
+import sqlite3
 
 from flask import Flask, jsonify, render_template
 
@@ -11,6 +13,8 @@ from routes.history import history_bp
 from routes.beneficiaries import beneficiaries_bp
 from routes.loans import loans_bp
 from routes.admin import admin_bp
+from database.db import get_db
+from werkzeug.security import generate_password_hash
 
 
 def create_app(test_config=None):
@@ -33,6 +37,22 @@ def create_app(test_config=None):
     app.register_blueprint(beneficiaries_bp)
     app.register_blueprint(loans_bp)
     app.register_blueprint(admin_bp)
+
+    @app.cli.command('create-admin')
+    def create_admin():
+        email = click.prompt('Admin email').strip().lower()
+        full_name = click.prompt('Admin full name').strip()
+        password = click.prompt('Admin password', hide_input=True, confirmation_prompt=True)
+        if len(full_name) < 2 or len(password) < 12 or '@' not in email:
+            raise click.ClickException('Enter a valid email, name and password of at least 12 characters.')
+        db = get_db()
+        try:
+            db.execute('INSERT INTO customers (full_name, email, password_hash, role) VALUES (?, ?, ?, ?)', (full_name, email, generate_password_hash(password), 'admin'))
+            db.commit()
+        except sqlite3.IntegrityError as error:
+            db.rollback()
+            raise click.ClickException('This email is already registered.') from error
+        click.echo('Admin account created. Sign in through the normal login page.')
 
     @app.get("/")
     def home():
