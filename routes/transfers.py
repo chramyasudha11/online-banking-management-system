@@ -26,8 +26,11 @@ def transfer():
     if request.method == 'POST':
         source_id = request.form.get('source_account', type=int)
         target_number = request.form.get('destination_account', '').strip().upper()
+        note = request.form.get('note', '').strip()
         amount = parse_amount(request.form.get('amount', ''))
-        if amount is None:
+        if len(note) > 120:
+            flash('Transfer note must be 120 characters or fewer.', 'error')
+        elif amount is None:
             flash('Enter a valid transfer amount.', 'error')
         elif not source_id or not target_number:
             flash('Choose a source account and enter the destination account number.', 'error')
@@ -54,8 +57,8 @@ def transfer():
                 target_reference = secrets.token_urlsafe(12)
                 db.execute('UPDATE accounts SET balance_paise = ? WHERE id = ?', (source_balance, source['id']))
                 db.execute('UPDATE accounts SET balance_paise = ? WHERE id = ?', (target_balance, target['id']))
-                db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, transfer_reference, description) VALUES (?, ?, ?, ?, ?, ?, ?)', (source['id'], 'transfer_out', amount, source_balance, source_reference, transfer_reference, f'Transfer to {target_number}'))
-                db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, transfer_reference, description) VALUES (?, ?, ?, ?, ?, ?, ?)', (target['id'], 'transfer_in', amount, target_balance, target_reference, transfer_reference, 'Incoming demo transfer'))
+                db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, transfer_reference, description) VALUES (?, ?, ?, ?, ?, ?, ?)', (source['id'], 'transfer_out', amount, source_balance, source_reference, transfer_reference, f'Transfer to {target_number}' + (f' · {note}' if note else '')))
+                db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, transfer_reference, description) VALUES (?, ?, ?, ?, ?, ?, ?)', (target['id'], 'transfer_in', amount, target_balance, target_reference, transfer_reference, (f'Incoming demo transfer · {note}' if note else 'Incoming demo transfer'))
                 create_notification(customer_id, 'Transfer sent', f'Your demo transfer of ₹{amount / 100:.2f} was sent to {target_number}.')
                 create_notification(target['customer_id'], 'Transfer received', f'You received a demo transfer of ₹{amount / 100:.2f}.')
                 db.commit()

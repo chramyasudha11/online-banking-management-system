@@ -16,6 +16,7 @@
     </select></label>
     <label>Destination account number<input id="destination-account" name="destination_account" maxlength="32" required></label>
     <label>Amount in rupees<input type='number' name='amount' min='0.01' max='1000000' step='0.01' required></label>
+    <label>Transfer note (optional)<input type='text' name='note' maxlength='120' placeholder='e.g. Shared expenses'></label>
     <button class='button button-primary' type='submit'>Transfer</button>
   </form>
   <p class='form-note'><a href='{{ url_for('customer.dashboard') }}'>Return to dashboard</a></p>
