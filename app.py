@@ -6,6 +6,7 @@ from database.db import init_app as init_database
 from routes.auth import auth_bp
 from routes.customer import customer_bp
 from routes.transactions import transactions_bp
+from routes.transfers import transfer_bp
 
 
 def create_app(test_config=None):
@@ -23,6 +24,7 @@ def create_app(test_config=None):
     app.register_blueprint(auth_bp)
     app.register_blueprint(customer_bp)
     app.register_blueprint(transactions_bp)
+    app.register_blueprint(transfer_bp)
 
     @app.get("/")
     def home():

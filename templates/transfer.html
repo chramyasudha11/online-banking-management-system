@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Transfer money | Northstar Bank{% endblock %}
+{% block content %}
+<section class='form-panel'>
+  <p class='eyebrow'>MOVE MONEY</p>
+  <h1>Transfer between demo accounts</h1>
+  <p class='muted'>Transfers are simulated inside this learning application. No real money moves.</p>
+  <form method='post'>
+    <label>From account<select name='source_account' required>
+      {% for account in accounts %}<option value='{{ account.id }}'>{{ account.account_number }} · ₹{{ '%.2f'|format(account.balance_paise / 100) }}</option>{% endfor %}
+    </select></label>
+    <label>Destination account number<input name='destination_account' maxlength='32' required></label>
+    <label>Amount in rupees<input type='number' name='amount' min='0.01' max='1000000' step='0.01' required></label>
+    <button class='button button-primary' type='submit'>Transfer</button>
+  </form>
+  <p class='form-note'><a href='{{ url_for('customer.dashboard') }}'>Return to dashboard</a></p>
+</section>
+{% endblock %}

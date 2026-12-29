@@ -11,6 +11,7 @@
     <a class="brand" href="/">Northstar Bank</a>
     <nav class="main-nav">
       {% if session.get('customer_id') %}
+        <a href='{{ url_for('transfer.transfer') }}'>Transfer</a>
         <a href="{{ url_for('customer.dashboard') }}">Dashboard</a>
         <form method="post" action="{{ url_for('auth.logout') }}"><button class="nav-button" type="submit">Sign out</button></form>
       {% else %}

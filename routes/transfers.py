@@ -1,0 +1,53 @@
+import secrets
+from decimal import Decimal, InvalidOperation
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from database.db import get_db
+from routes.customer import login_required
+
+transfer_bp = Blueprint('transfer', __name__)
+
+def parse_amount(raw):
+    try:
+        value = Decimal(raw).quantize(Decimal('0.01'))
+    except (InvalidOperation, TypeError):
+        return None
+    if not value.is_finite() or value <= 0 or value > Decimal('1000000.00'):
+        return None
+    return int(value * 100)
+
+@transfer_bp.route('/transfer', methods=['GET', 'POST'])
+@login_required
+def transfer():
+    db = get_db()
+    customer_id = session['customer_id']
+    accounts = db.execute('SELECT id, account_number, balance_paise FROM accounts WHERE customer_id = ? AND status = ? ORDER BY id', (customer_id, 'active')).fetchall()
+    if request.method == 'POST':
+        source_id = request.form.get('source_account', type=int)
+        target_number = request.form.get('destination_account', '').strip().upper()
+        amount = parse_amount(request.form.get('amount', ''))
+        if amount is None:
+            flash('Enter a valid transfer amount.', 'error')
+        elif not source_id or not target_number:
+            flash('Choose a source account and enter the destination account number.', 'error')
+        else:
+            db.execute('BEGIN IMMEDIATE')
+            source = db.execute('SELECT id, balance_paise FROM accounts WHERE id = ? AND customer_id = ? AND status = ?', (source_id, customer_id, 'active')).fetchone()
+            target = db.execute('SELECT id, customer_id, balance_paise FROM accounts WHERE account_number = ? AND status = ?', (target_number, 'active')).fetchone()
+            if source is None or target is None or source['id'] == target['id']:
+                db.rollback()
+                flash('The selected accounts are not valid for this transfer.', 'error')
+            elif source['balance_paise'] < amount:
+                db.rollback()
+                flash('Insufficient balance for this transfer.', 'error')
+            else:
+                source_balance = source['balance_paise'] - amount
+                target_balance = target['balance_paise'] + amount
+                reference = secrets.token_urlsafe(12)
+                db.execute('UPDATE accounts SET balance_paise = ? WHERE id = ?', (source_balance, source['id']))
+                db.execute('UPDATE accounts SET balance_paise = ? WHERE id = ?', (target_balance, target['id']))
+                db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, description) VALUES (?, ?, ?, ?, ?, ?)', (source['id'], 'transfer_out', amount, source_balance, reference, f'Transfer to {target_number}'))
+                db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, description) VALUES (?, ?, ?, ?, ?, ?)', (target['id'], 'transfer_in', amount, target_balance, reference, 'Incoming demo transfer'))
+                db.commit()
+                flash('Demo transfer completed successfully.', 'success')
+                return redirect(url_for('customer.dashboard'))
+    return render_template('transfer.html', accounts=accounts)
