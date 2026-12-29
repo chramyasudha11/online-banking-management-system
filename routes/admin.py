@@ -136,7 +136,10 @@ def update_support_ticket(ticket_id):
         flash('Choose a valid status and keep the response under 2,000 characters.', 'error')
     else:
         db = get_db()
+        ticket = db.execute('SELECT customer_id FROM support_tickets WHERE id = ?', (ticket_id,)).fetchone()
         cursor = db.execute('UPDATE support_tickets SET status = ?, admin_response = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', (status, response or None, ticket_id))
+        if cursor.rowcount and ticket and response:
+            db.execute('INSERT INTO notifications (customer_id, title, message) VALUES (?, ?, ?)', (ticket['customer_id'], 'Support request updated', f'An administrator responded to support request #{ticket_id}.'))
         if cursor.rowcount:
             record_admin_action('support_ticket_update', 'support_ticket', ticket_id, status)
         db.commit()
