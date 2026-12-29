@@ -102,12 +102,17 @@ def transaction_monitor():
         clauses.append('(c.full_name LIKE ? OR c.email LIKE ? OR a.account_number LIKE ? OR t.reference LIKE ?)')
         values.extend([f'%{search}%'] * 4)
     where = (' WHERE ' + ' AND '.join(clauses)) if clauses else ''
-    rows = get_db().execute(
+    db = get_db()
+    total = db.execute('SELECT COUNT(*) AS total FROM transactions t JOIN accounts a ON a.id = t.account_id JOIN customers c ON c.id = a.customer_id' + where, values).fetchone()['total']
+    per_page = 25
+    pages = max((total + per_page - 1) // per_page, 1)
+    page = min(max(request.args.get('page', 1, type=int) or 1, 1), pages)
+    rows = db.execute(
         'SELECT t.id, t.transaction_type, t.amount_paise, t.balance_after_paise, t.reference, t.description, t.created_at, '
         'a.account_number, c.full_name, c.email FROM transactions t JOIN accounts a ON a.id = t.account_id '
-        'JOIN customers c ON c.id = a.customer_id' + where + ' ORDER BY t.id DESC LIMIT 200', values
+        'JOIN customers c ON c.id = a.customer_id' + where + ' ORDER BY t.id DESC LIMIT ? OFFSET ?', [*values, per_page, (page - 1) * per_page]
     ).fetchall()
-    return render_template('admin/transactions.html', transactions=rows, transaction_type=transaction_type, search=search)
+    return render_template('admin/transactions.html', transactions=rows, transaction_type=transaction_type, search=search, page=page, pages=pages, total=total)
 
 @admin_bp.get('/support')
 @admin_required

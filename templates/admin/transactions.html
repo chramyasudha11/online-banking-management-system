@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-{% block title %}Transaction monitoring | Northstar Bank{% endblock %}
+{% block title %}Transaction monitoring | Northstar Bank<nav class='pagination' aria-label='Transaction pages'>{% if page > 1 %}<a href='{{ url_for("admin.transaction_monitor", type=transaction_type, search=search, page=page-1) }}'>Previous</a>{% endif %}<span>Page {{ page }} of {{ pages }} · {{ total }} transactions</span>{% if page < pages %}<a href='{{ url_for("admin.transaction_monitor", type=transaction_type, search=search, page=page+1) }}'>Next</a>{% endif %}</nav>
+{% endblock %}
 {% block content %}
 <section class='form-panel'><form method='get'><label>Transaction type<select name='type'><option value=''>All types</option>{% for value in ['deposit','withdrawal','transfer_in','transfer_out'] %}<option value='{{ value }}' {% if transaction_type == value %}selected{% endif %}>{{ value|replace('_',' ')|title }}</option>{% endfor %}</select></label><label>Search customer, account or reference<input type='search' name='search' value='{{ search }}' maxlength='80'></label><button class='button button-primary' type='submit'>Filter transactions</button><a class='button button-secondary' href='{{ url_for("admin.transaction_monitor") }}'>Clear</a></form></section>
 <section class="dashboard-heading"><p class="eyebrow">ADMINISTRATION</p><h1>Transaction monitoring</h1><p class="intro">Latest 200 demo transactions across customer accounts.</p></section>
