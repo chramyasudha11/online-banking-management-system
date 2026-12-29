@@ -83,7 +83,9 @@ def update_customer_account_status(customer_id):
     customer = db.execute('SELECT id FROM customers WHERE id = ? AND role = ?', (customer_id, 'customer')).fetchone()
     if customer is None:
         abort(404)
-    db.execute('UPDATE accounts SET status = ? WHERE customer_id = ? AND status IN (?, ?)', (status, customer_id, 'active', 'blocked'))
+    cursor = db.execute('UPDATE accounts SET status = ? WHERE customer_id = ? AND status IN (?, ?)', (status, customer_id, 'active', 'blocked'))
+    if cursor.rowcount:
+        db.execute('INSERT INTO notifications (customer_id, title, message) VALUES (?, ?, ?)', (customer_id, 'Account status updated', f'An administrator changed your eligible demo account status to {status}.'))
     record_admin_action('customer_account_status', 'customer', customer_id, status)
     db.commit()
     flash('Customer accounts updated.', 'success')
