@@ -74,15 +74,19 @@ def create_account():
 @login_required
 def close_account(account_id):
     db = get_db()
+    db.execute('BEGIN IMMEDIATE')
     account = db.execute('SELECT id, balance_paise, status FROM accounts WHERE id = ? AND customer_id = ?', (account_id, session['customer_id'])).fetchone()
     if account is None:
+        db.rollback()
         abort(404)
     if account['status'] != 'active':
+        db.rollback()
         flash('Only active accounts can be closed.', 'error')
     elif account['balance_paise'] != 0:
+        db.rollback()
         flash('Withdraw or transfer the remaining balance before closing this account.', 'error')
     else:
-        db.execute('UPDATE accounts SET status = ? WHERE id = ? AND customer_id = ?', ('closed', account_id, session['customer_id']))
+        db.execute('UPDATE accounts SET status = ? WHERE id = ? AND customer_id = ? AND status = ? AND balance_paise = 0', ('closed', account_id, session['customer_id'], 'active'))
         db.commit()
         flash('The demo account has been closed.', 'success')
     return redirect(url_for('customer.dashboard'))
