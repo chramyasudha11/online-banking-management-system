@@ -50,7 +50,10 @@ def update_loan_status(loan_id):
         flash('Choose a valid loan decision.', 'error')
     else:
         db = get_db()
+        application = db.execute('SELECT customer_id FROM loan_applications WHERE id = ? AND status = ?', (loan_id, 'pending')).fetchone()
         cursor = db.execute('UPDATE loan_applications SET status = ? WHERE id = ? AND status = ?', (status, loan_id, 'pending'))
+        if cursor.rowcount and application:
+            db.execute('INSERT INTO notifications (customer_id, title, message) VALUES (?, ?, ?)', (application['customer_id'], 'Loan application updated', f'Your loan application #{loan_id} was {status}.'))
         db.commit()
         if cursor.rowcount:
             flash(f'Loan application {status}.', 'success')
