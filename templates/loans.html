@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Loan applications | Northstar Bank{% endblock %}
+{% block content %}
+<section class='dashboard-heading'><p class='eyebrow'>LENDING SERVICES</p><h1>Loan applications</h1><p class='intro'>Submit a simulated loan request and review its status.</p></section>
+<section class='form-panel'><form method='post'>
+<label>Loan type<select name='loan_type' required><option value='personal'>Personal</option><option value='education'>Education</option><option value='home'>Home</option><option value='vehicle'>Vehicle</option></select></label>
+<label>Requested amount (₹)<input type='number' name='amount' min='1000' max='5000000' step='0.01' required></label>
+<label>Purpose<textarea name='purpose' minlength='10' maxlength='500' rows='4' required></textarea></label>
+<button class='button button-primary' type='submit'>Submit application</button></form></section>
+<section class='account-list'>{% for item in applications %}<article class='account-card'><p class='eyebrow'>{{ item['loan_type']|title }} loan</p><h2>₹{{ '%.2f'|format(item['amount_paise'] / 100) }}</h2><p>{{ item['purpose'] }}</p><span class='account-status'>{{ item['status']|title }}</span><p class='muted'>{{ item['created_at'] }}</p></article>{% else %}<p>No loan applications submitted.</p>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+from decimal import Decimal, InvalidOperation
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from database.db import get_db
+from routes.customer import login_required
+
+loans_bp = Blueprint('loans', __name__)
+
+@loans_bp.route('/loans', methods=['GET', 'POST'])
+@login_required
+def loan_applications():
+    db = get_db()
+    if request.method == 'POST':
+        loan_type = request.form.get('loan_type', '')
+        purpose = request.form.get('purpose', '').strip()
+        try:
+            amount = int(Decimal(request.form.get('amount', '')).quantize(Decimal('0.01')) * 100)
+        except (InvalidOperation, ValueError, TypeError):
+            amount = 0
+        if loan_type not in ('personal', 'education', 'home', 'vehicle'):
+            flash('Choose a valid loan type.', 'error')
+        elif amount < 100000 or amount > 500000000:
+            flash('Loan amount must be between ₹1,000 and ₹50,00,000.', 'error')
+        elif len(purpose) < 10 or len(purpose) > 500:
+            flash('Describe the loan purpose in 10 to 500 characters.', 'error')
+        else:
+            db.execute('INSERT INTO loan_applications (customer_id, loan_type, amount_paise, purpose) VALUES (?, ?, ?, ?)', (session['customer_id'], loan_type, amount, purpose))
+            db.commit()
+            flash('Your loan application has been submitted for review.', 'success')
+            return redirect(url_for('loans.loan_applications'))
+    applications = db.execute('SELECT id, loan_type, amount_paise, purpose, status, created_at FROM loan_applications WHERE customer_id = ? ORDER BY id DESC', (session['customer_id'],)).fetchall()
+    return render_template('loans.html', applications=applications)
