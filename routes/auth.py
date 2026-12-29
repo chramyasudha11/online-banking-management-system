@@ -15,6 +15,13 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 def valid_email(email):
     return bool(re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email))
 
+def valid_password(password):
+    return (
+        len(password) >= 8
+        and any(character.isalpha() for character in password)
+        and any(character.isdigit() for character in password)
+    )
+
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
