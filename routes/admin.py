@@ -36,3 +36,18 @@ def update_loan_status(loan_id):
         else:
             flash('This application was already reviewed or does not exist.', 'error')
     return redirect(url_for('admin.dashboard'))
+@admin_bp.post('/customers/<int:customer_id>/account-status')
+@admin_required
+def update_customer_account_status(customer_id):
+    status = request.form.get('status', '')
+    if status not in ('active', 'blocked'):
+        flash('Choose a valid account status.', 'error')
+        return redirect(url_for('admin.dashboard'))
+    db = get_db()
+    customer = db.execute('SELECT id FROM customers WHERE id = ? AND role = ?', (customer_id, 'customer')).fetchone()
+    if customer is None:
+        abort(404)
+    db.execute('UPDATE accounts SET status = ? WHERE customer_id = ? AND status IN (?, ?)', (status, customer_id, 'active', 'blocked'))
+    db.commit()
+    flash('Customer accounts updated.', 'success')
+    return redirect(url_for('admin.dashboard'))
