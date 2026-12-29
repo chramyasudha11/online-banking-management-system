@@ -92,3 +92,9 @@ footer { padding: 24px; text-align: center; color: #8791a2; font-size: .8rem; }
 .receipt-details dt { color: #758198; }
 .receipt-details dd { margin: 0; color: #263b5c; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
 @media print { .site-header, footer, .receipt-panel > a, .receipt-panel > button { display: none !important; } body, :root { background: #fff; } .receipt-panel { border: 0; box-shadow: none; max-width: 100%; } }
+
+.loan-counts { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.loan-counts span { padding: 8px 12px; border: 1px solid #e3e9f2; border-radius: 8px; background: #fff; color: #52627b; font-size: .85rem; }
+.admin-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 18px 0; }
+.admin-filters label { display: grid; gap: 6px; color: #52627b; font-size: .85rem; }
+.admin-filters select { padding: 10px; border: 1px solid #d8e0eb; border-radius: 8px; }
