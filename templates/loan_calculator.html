@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Loan repayment calculator | Northstar Bank{% endblock %}
+{% block content %}
+<section class="dashboard-heading"><p class="eyebrow">PLAN AHEAD</p><h1>Loan repayment calculator</h1><p class="intro">Estimate monthly repayments for a simulated loan. This is an illustration, not a loan offer.</p></section>
+<section class="form-panel"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Loan amount (₹)<input type="number" name="principal" min="1" max="5000000" step="0.01" value="{{ values.principal }}" required></label><label>Annual interest rate (%)<input type="number" name="rate" min="0" max="40" step="0.01" value="{{ values.rate }}" required></label><label>Term (months)<input type="number" name="months" min="1" max="360" value="{{ values.months }}" required></label><button class="button button-primary" type="submit">Calculate repayment</button></form>
+{% if result %}{% if result.error %}<p class="flash flash-error">{{ result.error }}</p>{% else %}<div class="account-card"><h2>Estimated monthly payment: ₹{{ '%.2f'|format(result.payment) }}</h2><p>Total repayment: ₹{{ '%.2f'|format(result.total) }}</p><p>Estimated interest: ₹{{ '%.2f'|format(result.interest) }}</p></div>{% endif %}{% endif %}</section>
+{% endblock %}
