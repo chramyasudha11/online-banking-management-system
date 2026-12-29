@@ -25,6 +25,10 @@
     <h2>₹ {{ '%.2f'|format(account['balance_paise'] / 100) }}</h2>
     <span class="account-status">{{ account['status']|title }}</span>
     {% if account['status'] == 'active' %}
+    <form method="post" action="{{ url_for('accounts.close_account', account_id=account['id']) }}" onsubmit="return confirm('Close this demo account? Only accounts with zero balance can be closed.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button button-secondary" type="submit">Close account</button>
+    </form>
     <div class="money-actions">
       <form method="post" action="{{ url_for('transactions.deposit', account_id=account['id']) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
