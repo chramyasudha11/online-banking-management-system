@@ -32,3 +32,16 @@ def tickets():
         values.append(f'%{search}%')
     tickets = db.execute('SELECT id, subject, message, status, admin_response, created_at, updated_at FROM support_tickets WHERE ' + ' AND '.join(clauses) + ' ORDER BY id DESC', values).fetchall()
     return render_template('support.html', tickets=tickets, status_filter=status_filter, search=search)
+
+
+@support_bp.post('/support/<int:ticket_id>/resolve')
+@login_required
+def resolve_own_ticket(ticket_id):
+    db = get_db()
+    cursor = db.execute("UPDATE support_tickets SET status = 'resolved', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND customer_id = ? AND status IN ('open', 'in_progress')", (ticket_id, session['customer_id']))
+    db.commit()
+    if cursor.rowcount:
+        flash('Your support request has been marked as resolved.', 'success')
+    else:
+        flash('That request cannot be updated.', 'error')
+    return redirect(url_for('support.tickets'))
