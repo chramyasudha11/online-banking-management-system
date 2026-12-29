@@ -13,8 +13,9 @@ def loan_applications():
         loan_type = request.form.get('loan_type', '')
         purpose = request.form.get('purpose', '').strip()
         try:
-            amount = int(Decimal(request.form.get('amount', '')).quantize(Decimal('0.01')) * 100)
-        except (InvalidOperation, ValueError, TypeError):
+            amount_value = Decimal(request.form.get('amount', ''))
+            amount = int(amount_value.quantize(Decimal('0.01')) * 100) if amount_value.is_finite() else 0
+        except (InvalidOperation, ValueError, TypeError, OverflowError):
             amount = 0
         if loan_type not in ('personal', 'education', 'home', 'vehicle'):
             flash('Choose a valid loan type.', 'error')
