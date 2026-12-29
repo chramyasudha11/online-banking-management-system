@@ -1,5 +1,12 @@
 {% extends 'base.html' %}
-{% block title %}Transfer money | Northstar Bank{% endblock %}
+{% block title %}Transfer money | Northstar Bank<script>
+  const savedBeneficiary = document.getElementById('saved-beneficiary');
+  const destinationAccount = document.getElementById('destination-account');
+  savedBeneficiary.addEventListener('change', () => {
+    if (savedBeneficiary.value) destinationAccount.value = savedBeneficiary.value;
+  });
+</script>
+{% endblock %}
 {% block content %}
 <section class='form-panel'>
   <p class='eyebrow'>MOVE MONEY</p>
@@ -10,7 +17,11 @@
     <label>From account<select name='source_account' required>
       {% for account in accounts %}<option value='{{ account.id }}'>{{ account.account_number }} · ₹{{ '%.2f'|format(account.balance_paise / 100) }}</option>{% endfor %}
     </select></label>
-    <label>Destination account number<input name='destination_account' maxlength='32' required></label>
+    <label>Saved beneficiary<select id="saved-beneficiary" name="saved_beneficiary">
+      <option value="">Enter account number manually</option>
+      {% for beneficiary in beneficiaries %}<option value="{{ beneficiary.account_number }}">{{ beneficiary.display_name }} · {{ beneficiary.account_number }}</option>{% endfor %}
+    </select></label>
+    <label>Destination account number<input id="destination-account" name="destination_account" maxlength="32" required></label>
     <label>Amount in rupees<input type='number' name='amount' min='0.01' max='1000000' step='0.01' required></label>
     <button class='button button-primary' type='submit'>Transfer</button>
   </form>
