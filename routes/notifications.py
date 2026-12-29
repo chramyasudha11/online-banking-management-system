@@ -9,7 +9,7 @@ notifications_bp = Blueprint('notifications', __name__)
 @login_required
 def notification_center():
     rows = get_db().execute('SELECT id, title, message, is_read, created_at FROM notifications WHERE customer_id = ? ORDER BY id DESC LIMIT 100', (session['customer_id'],)).fetchall()
-    unread = sum(1 for row in rows if not row['is_read'])
+    unread = get_db().execute('SELECT COUNT(*) AS total FROM notifications WHERE customer_id = ? AND is_read = 0', (session['customer_id'],)).fetchone()['total']
     return render_template('notifications.html', notifications=rows, unread=unread)
 
 @notifications_bp.post('/notifications/<int:notification_id>/read')
