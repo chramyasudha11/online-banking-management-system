@@ -21,6 +21,7 @@
         {% for account in accounts %}<option value="{{ account.id }}" {% if filters.account == account.id|string %}selected{% endif %}>{{ account.account_number }}</option>{% endfor %}
       </select>
     </label>
+    <label>Reference<input type="search" name="reference" value="{{ filters.reference }}" maxlength="80" placeholder="Search reference"></label>
     <label>From date<input type="date" name="from" value="{{ filters.from }}"></label>
     <label>To date<input type="date" name="to" value="{{ filters.to }}"></label>
     <button class="button button-primary" type="submit">Apply filters</button>
