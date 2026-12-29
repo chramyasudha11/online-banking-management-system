@@ -11,7 +11,7 @@ def profile():
     customer_id = session['customer_id']
     if request.method == 'POST':
         full_name = request.form.get('full_name', '').strip()
-        phone = request.form.get('phone', '').strip()
+        phone = request.form.get('phone', '').strip() or None
         if len(full_name) < 2 or len(full_name) > 100:
             flash('Name must contain between 2 and 100 characters.', 'error')
         elif phone and (not phone.isdigit() or not 7 <= len(phone) <= 15):
