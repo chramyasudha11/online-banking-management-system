@@ -73,6 +73,9 @@ def login():
             if locked_until > now:
                 flash('Too many failed attempts. Try again after the temporary lock expires.', 'error')
                 return render_template('login.html'), 429
+            db.execute('DELETE FROM login_attempts WHERE email = ?', (email,))
+            db.commit()
+            attempt = None
         customer = db.execute(
             "SELECT id, full_name, password_hash, role FROM customers WHERE email = ?",
             (email,),
