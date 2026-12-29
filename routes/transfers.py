@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from database.db import get_db
 from routes.customer import login_required
+from services.notification_service import create_notification
 
 transfer_bp = Blueprint('transfer', __name__)
 
@@ -50,6 +51,8 @@ def transfer():
                 db.execute('UPDATE accounts SET balance_paise = ? WHERE id = ?', (target_balance, target['id']))
                 db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, transfer_reference, description) VALUES (?, ?, ?, ?, ?, ?, ?)', (source['id'], 'transfer_out', amount, source_balance, source_reference, transfer_reference, f'Transfer to {target_number}'))
                 db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, transfer_reference, description) VALUES (?, ?, ?, ?, ?, ?, ?)', (target['id'], 'transfer_in', amount, target_balance, target_reference, transfer_reference, 'Incoming demo transfer'))
+                create_notification(customer_id, 'Transfer sent', f'Your demo transfer of ₹{amount / 100:.2f} was sent to {target_number}.')
+                create_notification(target['customer_id'], 'Transfer received', f'You received a demo transfer of ₹{amount / 100:.2f}.')
                 db.commit()
                 flash('Demo transfer completed successfully.', 'success')
                 return redirect(url_for('customer.dashboard'))
