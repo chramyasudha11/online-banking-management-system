@@ -10,6 +10,7 @@
   <p class="muted">Available demo balance</p>
   <h2>₹{{ '%.2f'|format(account['balance_paise'] / 100) }}</h2>
   <span class="account-status">{{ account['status']|title }}</span>
+  <p><a class="button button-primary" href="{{ url_for('accounts.download_account_statement', account_id=account['id']) }}">Download account statement</a></p>
 </section>
 <h2>Recent activity</h2>
 <div class="table-wrap"><table class="transaction-table">
