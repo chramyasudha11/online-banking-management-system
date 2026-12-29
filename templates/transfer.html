@@ -1,12 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Transfer money | Northstar Bank<script>
-  const savedBeneficiary = document.getElementById('saved-beneficiary');
-  const destinationAccount = document.getElementById('destination-account');
-  savedBeneficiary.addEventListener('change', () => {
-    if (savedBeneficiary.value) destinationAccount.value = savedBeneficiary.value;
-  });
-</script>
-{% endblock %}
+{% block title %}Transfer money | Northstar Bank{% endblock %}
 {% block content %}
 <section class='form-panel'>
   <p class='eyebrow'>MOVE MONEY</p>
@@ -27,4 +20,15 @@
   </form>
   <p class='form-note'><a href='{{ url_for('customer.dashboard') }}'>Return to dashboard</a></p>
 </section>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const savedBeneficiary = document.getElementById('saved-beneficiary');
+    const destinationAccount = document.getElementById('destination-account');
+    if (savedBeneficiary && destinationAccount) {
+      savedBeneficiary.addEventListener('change', () => {
+        if (savedBeneficiary.value) destinationAccount.value = savedBeneficiary.value;
+      });
+    }
+  });
+</script>
 {% endblock %}
