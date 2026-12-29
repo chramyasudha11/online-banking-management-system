@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from flask import Blueprint, flash, redirect, request, session, url_for
 from database.db import get_db
 from routes.customer import login_required
+from services.notification_service import create_notification
 
 transactions_bp = Blueprint('transactions', __name__)
 
@@ -31,6 +32,7 @@ def apply_cash_transaction(account_id, customer_id, raw_amount, kind):
     new_balance = account['balance_paise'] + amount if kind == 'deposit' else account['balance_paise'] - amount
     db.execute('UPDATE accounts SET balance_paise = ? WHERE id = ?', (new_balance, account_id))
     db.execute('INSERT INTO transactions (account_id, transaction_type, amount_paise, balance_after_paise, reference, description) VALUES (?, ?, ?, ?, ?, ?)', (account_id, kind, amount, new_balance, secrets.token_urlsafe(12), f'Demo {kind}'))
+    create_notification(customer_id, f'{kind.title()} completed', f'Your demo {kind} of ₹{amount / 100:.2f} was completed successfully.')
     db.commit()
     return True, f'{kind.title()} completed successfully.'
 
