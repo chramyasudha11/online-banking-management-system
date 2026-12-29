@@ -44,3 +44,14 @@ CREATE TABLE IF NOT EXISTS beneficiaries (
 );
 
 CREATE INDEX IF NOT EXISTS idx_beneficiaries_customer ON beneficiaries(customer_id);
+
+CREATE TABLE IF NOT EXISTS loan_applications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    loan_type TEXT NOT NULL CHECK (loan_type IN ('personal', 'education', 'home', 'vehicle')),
+    amount_paise INTEGER NOT NULL CHECK (amount_paise BETWEEN 100000 AND 500000000),
+    purpose TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_loans_customer_date ON loan_applications(customer_id, created_at DESC);
