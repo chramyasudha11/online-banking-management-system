@@ -4,7 +4,7 @@
 <section class='dashboard-heading'>
   <p class='eyebrow'>ACCOUNT ACTIVITY</p><h1>Transaction history</h1>
   <p class='intro'>Showing {{ total }} matching transactions.</p>
-  <a class='button button-primary' href='{{ url_for('history.download_statement') }}'>Download CSV statement</a>
+  <a class='button button-primary' href='{{ url_for('history.download_statement', **request.args) }}'>Download CSV statement</a>
 </section>
 <section class="form-panel statement-filters">
   <form method="get">

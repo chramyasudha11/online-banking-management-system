@@ -57,11 +57,28 @@ def transaction_history():
 @history_bp.get('/transactions/statement.csv')
 @login_required
 def download_statement():
+    from datetime import date
+    date_from = request.args.get('from', '').strip()
+    date_to = request.args.get('to', '').strip()
+    try:
+        if date_from:
+            date.fromisoformat(date_from)
+        if date_to:
+            date.fromisoformat(date_to)
+    except ValueError:
+        from flask import abort
+        abort(400)
+    clauses = ['a.customer_id = ?']
+    values = [session['customer_id']]
+    if date_from:
+        clauses.append('date(t.created_at) >= date(?)')
+        values.append(date_from)
+    if date_to:
+        clauses.append('date(t.created_at) <= date(?)')
+        values.append(date_to)
     rows = get_db().execute(
         'SELECT t.created_at, a.account_number, t.transaction_type, t.description, t.amount_paise, t.balance_after_paise, t.reference '
-        'FROM transactions t JOIN accounts a ON a.id = t.account_id '
-        'WHERE a.customer_id = ? ORDER BY t.id DESC',
-        (session['customer_id'],)
+        'FROM transactions t JOIN accounts a ON a.id = t.account_id WHERE ' + ' AND '.join(clauses) + ' ORDER BY t.id DESC', values
     ).fetchall()
     output = io.StringIO()
     writer = csv.writer(output)
