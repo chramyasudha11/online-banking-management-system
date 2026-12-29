@@ -3,9 +3,9 @@
 {% block content %}
 <section class="dashboard-heading">
   <p class="eyebrow">{{ account['account_type']|title }} ACCOUNT</p>
-  <h1>{{ account['account_number'] }}</h1>
+  <h1>{{ account['nickname'] or account['account_number'] }}</h1><p class='muted'>{{ account['account_number'] }}</p>
   <p class="intro">Account opened {{ account['created_at'] }}</p>
-</section>
+<form method='post' class='form-panel'><input type='hidden' name='csrf_token' value='{{ csrf_token() }}'><label>Account nickname<input name='nickname' maxlength='40' value='{{ account["nickname"] or "" }}' placeholder='e.g. Monthly savings'></label><button class='button button-primary' type='submit'>Save nickname</button></form></section>
 <section class="account-card account-overview">
   <p class="muted">Available demo balance</p>
   <h2>₹{{ '%.2f'|format(account['balance_paise'] / 100) }}</h2>
