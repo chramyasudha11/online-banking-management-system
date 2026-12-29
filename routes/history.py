@@ -27,6 +27,18 @@ def transaction_history():
     if account_id.isdigit():
         clauses.append('a.id = ?')
         values.append(int(account_id))
+    from datetime import date
+    try:
+        if date_from:
+            date.fromisoformat(date_from)
+        if date_to:
+            date.fromisoformat(date_to)
+    except ValueError:
+        from flask import abort
+        abort(400)
+    if date_from and date_to and date_from > date_to:
+        from flask import abort
+        abort(400)
     if date_from:
         clauses.append("date(t.created_at) >= date(?)")
         values.append(date_from)
