@@ -20,5 +20,15 @@ def tickets():
             db.commit()
             flash('Your support request has been submitted.', 'success')
             return redirect(url_for('support.tickets'))
-    tickets = db.execute('SELECT id, subject, message, status, admin_response, created_at, updated_at FROM support_tickets WHERE customer_id = ? ORDER BY id DESC', (session['customer_id'],)).fetchall()
-    return render_template('support.html', tickets=tickets)
+    status_filter = request.args.get('status', '').strip()
+    search = request.args.get('search', '').strip()[:80]
+    clauses = ['customer_id = ?']
+    values = [session['customer_id']]
+    if status_filter in ('open', 'in_progress', 'resolved'):
+        clauses.append('status = ?')
+        values.append(status_filter)
+    if search:
+        clauses.append('subject LIKE ?')
+        values.append(f'%{search}%')
+    tickets = db.execute('SELECT id, subject, message, status, admin_response, created_at, updated_at FROM support_tickets WHERE ' + ' AND '.join(clauses) + ' ORDER BY id DESC', values).fetchall()
+    return render_template('support.html', tickets=tickets, status_filter=status_filter, search=search)
