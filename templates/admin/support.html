@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Support inbox | Northstar Bank{% endblock %}
+{% block content %}
+<section class='dashboard-heading'><p class='eyebrow'>ADMINISTRATION</p><h1>Support inbox</h1></section>
+<section class='account-list'>{% for ticket in tickets %}<article class='account-card'><p class='eyebrow'>REQUEST #{{ ticket['id'] }} · {{ ticket['status']|replace('_',' ')|title }}</p><h2>{{ ticket['subject'] }}</h2><p><strong>{{ ticket['full_name'] }}</strong> · {{ ticket['email'] }}</p><p>{{ ticket['message'] }}</p><form method='post' action='{{ url_for("admin.update_support_ticket", ticket_id=ticket["id"]) }}'><input type='hidden' name='csrf_token' value='{{ csrf_token() }}'><label>Status<select name='status'>{% for status in ['open','in_progress','resolved'] %}<option value='{{ status }}' {% if ticket['status'] == status %}selected{% endif %}>{{ status|replace('_',' ')|title }}</option>{% endfor %}</select></label><label>Response<textarea name='admin_response' maxlength='2000' rows='3'>{{ ticket['admin_response'] or '' }}</textarea></label><button class='button button-primary' type='submit'>Save response</button></form></article>{% else %}<p>No support requests.</p>{% endfor %}</section>
+{% endblock %}
