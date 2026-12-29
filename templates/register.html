@@ -5,6 +5,7 @@
   <p class="eyebrow">GET STARTED</p>
   <h1>Create your demo account</h1>
   <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Full name<input type="text" name="full_name" minlength="2" autocomplete="name" required></label>
     <label>Email address<input type="email" name="email" autocomplete="email" required></label>
     <label>Phone number <span class="muted">(optional)</span><input type="tel" name="phone" autocomplete="tel"></label>
