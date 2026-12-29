@@ -14,8 +14,8 @@ def profile():
         phone = request.form.get('phone', '').strip()
         if len(full_name) < 2 or len(full_name) > 100:
             flash('Name must contain between 2 and 100 characters.', 'error')
-        elif len(phone) > 20:
-            flash('Phone number is too long.', 'error')
+        elif phone and (not phone.isdigit() or not 7 <= len(phone) <= 15):
+            flash('Enter a phone number containing 7 to 15 digits.', 'error')
         else:
             db.execute('UPDATE customers SET full_name = ?, phone = ? WHERE id = ?', (full_name, phone, customer_id))
             db.commit()
