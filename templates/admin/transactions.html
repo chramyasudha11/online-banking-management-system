@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Transaction monitoring | Northstar Bank{% endblock %}
+{% block content %}
+<section class="dashboard-heading"><p class="eyebrow">ADMINISTRATION</p><h1>Transaction monitoring</h1><p class="intro">Latest 200 demo transactions across customer accounts.</p></section>
+<div class="table-wrap"><table class="transaction-table">
+<thead><tr><th>Date</th><th>Customer</th><th>Account</th><th>Type</th><th>Amount</th><th>Reference</th></tr></thead>
+<tbody>{% for item in transactions %}<tr>
+<td>{{ item['created_at'] }}</td><td>{{ item['full_name'] }}<br><small>{{ item['email'] }}</small></td>
+<td>{{ item['account_number'] }}</td><td>{{ item['transaction_type']|replace('_', ' ')|title }}</td>
+<td>₹{{ '%.2f'|format(item['amount_paise'] / 100) }}</td><td>{{ item['reference'] }}</td>
+</tr>{% else %}<tr><td colspan="6">No transactions have been recorded.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

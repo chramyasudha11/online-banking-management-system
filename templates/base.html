@@ -11,7 +11,7 @@
     <a class="brand" href="/">Northstar Bank</a>
     <nav class="main-nav">
       {% if session.get('customer_id') %}
-        {% if session.get('role') == 'admin' %}<a href='{{ url_for('admin.dashboard') }}'>Admin</a>{% endif %}
+        {% if session.get('role') == 'admin' %}<a href='{{ url_for('admin.dashboard') }}'>Admin</a><a href='{{ url_for('admin.transaction_monitor') }}'>Monitor</a>{% endif %}
         <a href='{{ url_for('transfer.transfer') }}'>Transfer</a>
         <a href='{{ url_for('history.transaction_history') }}'>Transactions</a>
         <a href='{{ url_for('beneficiaries.manage_beneficiaries') }}'>Beneficiaries</a>
