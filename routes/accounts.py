@@ -64,6 +64,12 @@ def create_account():
         flash('Choose a valid account type.', 'error')
         return redirect(url_for('customer.dashboard'))
     db = get_db()
+    db.execute('BEGIN IMMEDIATE')
+    account_count = db.execute('SELECT COUNT(*) AS total FROM accounts WHERE customer_id = ? AND status != ?', (session['customer_id'], 'closed')).fetchone()['total']
+    if account_count >= 5:
+        db.rollback()
+        flash('You can have up to five active or blocked demo accounts.', 'error')
+        return redirect(url_for('customer.dashboard'))
     account_number = '91' + secrets.token_hex(5).upper()
     db.execute('INSERT INTO accounts (customer_id, account_number, account_type) VALUES (?, ?, ?)', (session['customer_id'], account_number, account_type))
     db.commit()
