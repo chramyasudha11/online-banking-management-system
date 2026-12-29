@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Administration | Northstar Bank{% endblock %}
+{% block content %}
+<section class='dashboard-heading'><p class='eyebrow'>ADMINISTRATION</p><h1>Bank operations</h1><p class='intro'>Review customer accounts and simulated loan requests.</p></section>
+<h2>Customers</h2><div class='table-wrap'><table class='transaction-table'><thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead><tbody>{% for item in customers %}<tr><td>{{ item['full_name'] }}</td><td>{{ item['email'] }}</td><td>{{ item['created_at'] }}</td></tr>{% else %}<tr><td colspan='3'>No customers found.</td></tr>{% endfor %}</tbody></table></div>
+<h2 class='section-gap'>Loan requests</h2><div class='account-list'>{% for item in loans %}<article class='account-card'><p class='eyebrow'>{{ item['loan_type']|title }} loan · {{ item['status']|title }}</p><h3>{{ item['full_name'] }}</h3><p class='muted'>{{ item['email'] }}</p><h2>₹{{ '%.2f'|format(item['amount_paise'] / 100) }}</h2><p>{{ item['purpose'] }}</p>{% if item['status'] == 'pending' %}<form class='decision-form' method='post' action='{{ url_for('admin.update_loan_status', loan_id=item['id']) }}'><button class='button button-primary' name='status' value='approved'>Approve</button><button class='button button-secondary' name='status' value='rejected'>Reject</button></form>{% endif %}</article>{% else %}<p>No loan applications found.</p>{% endfor %}</div>
+{% endblock %}
