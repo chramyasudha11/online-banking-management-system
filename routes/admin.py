@@ -49,7 +49,8 @@ def dashboard():
         loan_values,
     ).fetchall()
     loan_counts = db.execute('SELECT status, COUNT(*) AS total FROM loan_applications GROUP BY status').fetchall()
-    return render_template('admin/dashboard.html', customers=customers, loans=loans, loan_counts=loan_counts, status_filter=status_filter, type_filter=type_filter)
+    operations_summary = db.execute("SELECT (SELECT COUNT(*) FROM customers WHERE role = 'customer') AS customers, (SELECT COUNT(*) FROM accounts WHERE status = 'active') AS active_accounts, (SELECT COUNT(*) FROM transactions WHERE transaction_type IN ('deposit','transfer_in')) AS credit_entries, (SELECT COALESCE(SUM(amount_paise),0) FROM transactions WHERE transaction_type IN ('deposit','transfer_in')) AS credited_paise").fetchone()
+    return render_template('admin/dashboard.html', customers=customers, loans=loans, loan_counts=loan_counts, operations_summary=operations_summary, status_filter=status_filter, type_filter=type_filter)
 
 @admin_bp.post('/loans/<int:loan_id>/status')
 @admin_required

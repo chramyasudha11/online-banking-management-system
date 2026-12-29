@@ -2,6 +2,7 @@
 {% block title %}Administration | Northstar Bank{% endblock %}
 {% block content %}
 <section class='dashboard-heading'><p class='eyebrow'>ADMINISTRATION</p><h1>Bank operations</h1><p class='intro'>Review customer accounts and simulated loan requests.</p></section>
+<section class='account-summary'><article class='account-card'><p class='eyebrow'>CUSTOMERS</p><h2>{{ operations_summary['customers'] }}</h2></article><article class='account-card'><p class='eyebrow'>ACTIVE ACCOUNTS</p><h2>{{ operations_summary['active_accounts'] }}</h2></article><article class='account-card'><p class='eyebrow'>CREDIT ENTRIES</p><h2>{{ operations_summary['credit_entries'] }}</h2></article><article class='account-card'><p class='eyebrow'>TOTAL CREDITS</p><h2>₹{{ '%.2f'|format(operations_summary['credited_paise'] / 100) }}</h2></article></section>
 <h2>Customers</h2>
 <form class="admin-filters" method="get">
 <label>Search customer<input type="search" name="customer_search" value="{{ request.args.get('customer_search', '') }}" placeholder="Name or email"></label>
