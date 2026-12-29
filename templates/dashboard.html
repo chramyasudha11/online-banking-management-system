@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Northstar Bank{% endblock %}
+{% block content %}
+<section class="dashboard-heading">
+  <p class="eyebrow">CUSTOMER DASHBOARD</p>
+  <h1>Hello, {{ session.get('customer_name', 'Customer') }}</h1>
+  <p class="intro">Here is the current overview of your demo banking accounts.</p>
+</section>
+<section class="account-list">
+  {% for account in accounts %}
+  <article class="account-card">
+    <p class="eyebrow">{{ account['account_type']|title }} account</p>
+    <p class="muted">Account number · {{ account['account_number'] }}</p>
+    <h2>₹ {{ '%.2f'|format(account['balance_paise'] / 100) }}</h2>
+    <span class="account-status">{{ account['status']|title }}</span>
+  </article>
+  {% else %}
+  <p>No accounts are available yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}
