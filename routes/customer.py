@@ -24,4 +24,5 @@ def dashboard():
         "FROM accounts WHERE customer_id = ? ORDER BY id",
         (session["customer_id"],),
     ).fetchall()
-    return render_template("dashboard.html", accounts=accounts)
+    summary = get_db().execute('SELECT COUNT(*) AS account_count, COALESCE(SUM(balance_paise), 0) AS total_balance_paise FROM accounts WHERE customer_id = ? AND status = ?', (session['customer_id'], 'active')).fetchone()
+    return render_template("dashboard.html", accounts=accounts, summary=summary)
