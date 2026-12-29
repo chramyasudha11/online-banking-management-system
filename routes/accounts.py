@@ -56,3 +56,20 @@ def create_account():
     db.commit()
     flash(f'Your new {account_type} demo account is ready.', 'success')
     return redirect(url_for('customer.dashboard'))
+
+@accounts_bp.post('/accounts/<int:account_id>/close')
+@login_required
+def close_account(account_id):
+    db = get_db()
+    account = db.execute('SELECT id, balance_paise, status FROM accounts WHERE id = ? AND customer_id = ?', (account_id, session['customer_id'])).fetchone()
+    if account is None:
+        abort(404)
+    if account['status'] != 'active':
+        flash('Only active accounts can be closed.', 'error')
+    elif account['balance_paise'] != 0:
+        flash('Withdraw or transfer the remaining balance before closing this account.', 'error')
+    else:
+        db.execute('UPDATE accounts SET status = ? WHERE id = ? AND customer_id = ?', ('closed', account_id, session['customer_id']))
+        db.commit()
+        flash('The demo account has been closed.', 'success')
+    return redirect(url_for('customer.dashboard'))
