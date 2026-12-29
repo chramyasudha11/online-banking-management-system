@@ -9,7 +9,10 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">Northstar Bank</a>
-    <span class="secure-label">Secure digital banking demo</span>
+    <nav class="main-nav">
+    <a href="{{ url_for('auth.login') }}">Sign in</a>
+    <a class="button button-primary" href="{{ url_for('auth.register') }}">Create account</a>
+  </nav>
   </header>
   <main class="hero">
     <section class="hero-copy">
