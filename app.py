@@ -3,6 +3,7 @@ import click
 import sqlite3
 
 from flask import Flask, jsonify, render_template
+from flask_wtf.csrf import CSRFProtect
 
 from database.db import init_app as init_database
 from routes.auth import auth_bp
@@ -27,6 +28,8 @@ def create_app(test_config=None):
 
     if test_config:
         app.config.update(test_config)
+    app.config.setdefault('WTF_CSRF_ENABLED', not app.testing)
+    CSRFProtect(app)
 
     os.makedirs(app.instance_path, exist_ok=True)
     init_database(app)
