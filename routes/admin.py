@@ -17,7 +17,12 @@ def admin_required(view):
 @admin_required
 def dashboard():
     db = get_db()
-    customers = db.execute('SELECT id, full_name, email, created_at FROM customers WHERE role = ? ORDER BY id DESC', ('customer',)).fetchall()
+    customer_search = request.args.get('customer_search', '').strip()[:100]
+    customers = db.execute(
+        'SELECT id, full_name, email, created_at FROM customers WHERE role = ? '
+        'AND (? = "" OR full_name LIKE ? OR email LIKE ?) ORDER BY id DESC LIMIT 100',
+        ('customer', customer_search, f'%{customer_search}%', f'%{customer_search}%'),
+    ).fetchall()
     status_filter = request.args.get('loan_status', '').strip()
     type_filter = request.args.get('loan_type', '').strip()
     loan_clauses = []
