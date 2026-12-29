@@ -19,3 +19,12 @@ def mark_notification_read(notification_id):
     db.execute('UPDATE notifications SET is_read = 1 WHERE id = ? AND customer_id = ?', (notification_id, session['customer_id']))
     db.commit()
     return redirect(url_for('notifications.notification_center'))
+
+
+@notifications_bp.post('/notifications/read-all')
+@login_required
+def mark_all_notifications_read():
+    db = get_db()
+    db.execute('UPDATE notifications SET is_read = 1 WHERE customer_id = ? AND is_read = 0', (session['customer_id'],))
+    db.commit()
+    return redirect(url_for('notifications.notification_center'))
