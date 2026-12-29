@@ -1,3 +1,4 @@
+import sqlite3
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from database.db import get_db
 from routes.customer import login_required
@@ -22,7 +23,7 @@ def manage_beneficiaries():
                 db.execute('INSERT INTO beneficiaries (customer_id, display_name, account_number) VALUES (?, ?, ?)', (customer_id, name, account_number))
                 db.commit()
                 flash('Beneficiary added.', 'success')
-            except Exception:
+            except sqlite3.IntegrityError:
                 db.rollback()
                 flash('This beneficiary is already saved.', 'error')
         return redirect(url_for('beneficiaries.manage_beneficiaries'))
