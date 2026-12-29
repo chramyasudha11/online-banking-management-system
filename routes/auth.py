@@ -28,8 +28,8 @@ def register():
             flash("Enter your full name.", "error")
         elif not valid_email(email):
             flash("Enter a valid email address.", "error")
-        elif len(password) < 8:
-            flash("Password must contain at least 8 characters.", "error")
+        elif not valid_password(password):
+            flash("Password must contain at least 8 characters, including a letter and a number.", "error")
         else:
             db = get_db()
             account_number = "91" + secrets.token_hex(5).upper()
@@ -119,8 +119,8 @@ def change_password():
         customer = get_db().execute('SELECT password_hash FROM customers WHERE id = ?', (session['customer_id'],)).fetchone()
         if customer is None or not check_password_hash(customer['password_hash'], current_password):
             flash('Current password is incorrect.', 'error')
-        elif len(new_password) < 8:
-            flash('New password must contain at least 8 characters.', 'error')
+        elif not valid_password(new_password):
+            flash('New password must contain at least 8 characters, including a letter and a number.', 'error')
         elif new_password != confirm_password:
             flash('New password and confirmation do not match.', 'error')
         elif check_password_hash(customer['password_hash'], new_password):
