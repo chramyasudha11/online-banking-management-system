@@ -67,3 +67,14 @@ def update_customer_account_status(customer_id):
     db.commit()
     flash('Customer accounts updated.', 'success')
     return redirect(url_for('admin.dashboard'))
+
+@admin_bp.get('/transactions')
+@admin_required
+def transaction_monitor():
+    rows = get_db().execute(
+        'SELECT t.id, t.transaction_type, t.amount_paise, t.balance_after_paise, t.reference, t.description, t.created_at, '
+        'a.account_number, c.full_name, c.email '
+        'FROM transactions t JOIN accounts a ON a.id = t.account_id '
+        'JOIN customers c ON c.id = a.customer_id ORDER BY t.id DESC LIMIT 200'
+    ).fetchall()
+    return render_template('admin/transactions.html', transactions=rows)
