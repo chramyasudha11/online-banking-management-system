@@ -4,6 +4,12 @@ from database.db import get_db
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
+def record_admin_action(action, entity_type, entity_id, details=''):
+    from flask import session
+    db = get_db()
+    db.execute('INSERT INTO admin_audit_logs (admin_id, action, entity_type, entity_id, details) VALUES (?, ?, ?, ?, ?)', (session.get('customer_id'), action, entity_type, entity_id, details[:500]))
+
+
 def admin_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
@@ -56,6 +62,8 @@ def update_loan_status(loan_id):
             db.execute('INSERT INTO notifications (customer_id, title, message) VALUES (?, ?, ?)', (application['customer_id'], 'Loan application updated', f'Your loan application #{loan_id} was {status}.'))
         db.commit()
         if cursor.rowcount:
+            record_admin_action('loan_decision', 'loan_application', loan_id, status)
+            db.commit()
             flash(f'Loan application {status}.', 'success')
         else:
             flash('This application was already reviewed or does not exist.', 'error')
@@ -72,6 +80,7 @@ def update_customer_account_status(customer_id):
     if customer is None:
         abort(404)
     db.execute('UPDATE accounts SET status = ? WHERE customer_id = ? AND status IN (?, ?)', (status, customer_id, 'active', 'blocked'))
+    record_admin_action('customer_account_status', 'customer', customer_id, status)
     db.commit()
     flash('Customer accounts updated.', 'success')
     return redirect(url_for('admin.dashboard'))
@@ -111,10 +120,19 @@ def update_support_ticket(ticket_id):
     if status not in ('open', 'in_progress', 'resolved') or len(response) > 2000:
         flash('Choose a valid status and keep the response under 2,000 characters.', 'error')
     else:
-        cursor = get_db().execute('UPDATE support_tickets SET status = ?, admin_response = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', (status, response or None, ticket_id))
-        get_db().commit()
+        db = get_db()
+        cursor = db.execute('UPDATE support_tickets SET status = ?, admin_response = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', (status, response or None, ticket_id))
+        if cursor.rowcount:
+            record_admin_action('support_ticket_update', 'support_ticket', ticket_id, status)
+        db.commit()
         if cursor.rowcount:
             flash('Support request updated.', 'success')
         else:
             flash('Support request not found.', 'error')
     return redirect(url_for('admin.support_inbox'))
+
+@admin_bp.get('/audit-log')
+@admin_required
+def audit_log():
+    rows = get_db().execute('SELECT l.id, l.action, l.entity_type, l.entity_id, l.details, l.created_at, c.full_name AS admin_name FROM admin_audit_logs l LEFT JOIN customers c ON c.id = l.admin_id ORDER BY l.id DESC LIMIT 200').fetchall()
+    return render_template('admin/audit_log.html', entries=rows)
