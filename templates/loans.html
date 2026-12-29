@@ -8,5 +8,5 @@
 <label>Requested amount (₹)<input type='number' name='amount' min='1000' max='5000000' step='0.01' required></label>
 <label>Purpose<textarea name='purpose' minlength='10' maxlength='500' rows='4' required></textarea></label>
 <button class='button button-primary' type='submit'>Submit application</button></form></section>
-<section class='account-list'>{% for item in applications %}<article class='account-card'><p class='eyebrow'>{{ item['loan_type']|title }} loan</p><h2>₹{{ '%.2f'|format(item['amount_paise'] / 100) }}</h2><p>{{ item['purpose'] }}</p><span class='account-status'>{{ item['status']|title }}</span><p class='muted'>{{ item['created_at'] }}</p></article>{% else %}<p>No loan applications submitted.</p>{% endfor %}</section>
+<section class='account-list'>{% for item in applications %}<article class='account-card'><p class='eyebrow'>{{ item['loan_type']|title }} loan</p><h2>₹{{ '%.2f'|format(item['amount_paise'] / 100) }}</h2><p>{{ item['purpose'] }}</p><a href='{{ url_for("loans.loan_application_detail", loan_id=item["id"]) }}'>View application details</a><span class='account-status'>{{ item['status']|title }}</span><p class='muted'>{{ item['created_at'] }}</p></article>{% else %}<p>No loan applications submitted.</p>{% endfor %}</section>
 {% endblock %}
