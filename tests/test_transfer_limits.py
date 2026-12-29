@@ -22,7 +22,7 @@ def test_customer_daily_transfer_limit_applies_across_requests(tmp_path):
         get_db().commit()
     first = sender.post('/transfer', data={'source_account': str(source['id']), 'destination_account': target['account_number'], 'amount': '60000.00'}, follow_redirects=True)
     second = sender.post('/transfer', data={'source_account': str(source['id']), 'destination_account': target['account_number'], 'amount': '50000.00'}, follow_redirects=True)
-    assert first.status_code == 200 and b'Transfer completed successfully' in first.data
+    assert first.status_code == 200 and b'transfer completed successfully' in first.data
     assert second.status_code == 200 and b'daily demo transfer limit' in second.data
     with app.app_context():
         total = get_db().execute("SELECT COALESCE(SUM(amount_paise), 0) AS total FROM transactions WHERE transaction_type = 'transfer_out'").fetchone()['total']
