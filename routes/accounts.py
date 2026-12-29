@@ -27,12 +27,16 @@ def account_detail(account_id):
             db.commit()
             flash('Account nickname updated.', 'success')
             return redirect(url_for('accounts.account_detail', account_id=account_id))
+    total = db.execute('SELECT COUNT(*) AS total FROM transactions WHERE account_id = ?', (account_id,)).fetchone()['total']
+    per_page = 10
+    pages = max((total + per_page - 1) // per_page, 1)
+    page = min(max(request.args.get('page', 1, type=int) or 1, 1), pages)
     transactions = db.execute(
         'SELECT id, transaction_type, amount_paise, balance_after_paise, created_at, reference '
-        'FROM transactions WHERE account_id = ? ORDER BY id DESC LIMIT 10',
-        (account_id,),
+        'FROM transactions WHERE account_id = ? ORDER BY id DESC LIMIT ? OFFSET ?',
+        (account_id, per_page, (page - 1) * per_page),
     ).fetchall()
-    return render_template('account_detail.html', account=account, transactions=transactions)
+    return render_template('account_detail.html', account=account, transactions=transactions, page=page, pages=pages, total=total)
 
 @accounts_bp.get('/accounts/<int:account_id>/statement.csv')
 @login_required

@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-{% block title %}Account details | Northstar Bank{% endblock %}
+{% block title %}Account details | Northstar Bank<nav class='pagination' aria-label='Account activity pages'>{% if page > 1 %}<a href='{{ url_for("accounts.account_detail", account_id=account["id"], page=page-1) }}'>Previous</a>{% endif %}<span>Page {{ page }} of {{ pages }} · {{ total }} transactions</span>{% if page < pages %}<a href='{{ url_for("accounts.account_detail", account_id=account["id"], page=page+1) }}'>Next</a>{% endif %}</nav>
+{% endblock %}
 {% block content %}
 <section class="dashboard-heading">
   <p class="eyebrow">{{ account['account_type']|title }} ACCOUNT</p>
