@@ -15,6 +15,7 @@ from routes.beneficiaries import beneficiaries_bp
 from routes.loans import loans_bp
 from routes.admin import admin_bp
 from routes.profile import profile_bp
+from routes.accounts import accounts_bp
 from database.db import get_db
 from werkzeug.security import generate_password_hash
 
@@ -42,6 +43,7 @@ def create_app(test_config=None):
     app.register_blueprint(loans_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(profile_bp)
+    app.register_blueprint(accounts_bp)
 
     @app.cli.command('create-admin')
     def create_admin():
